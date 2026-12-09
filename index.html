@@ -3,18 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Barchalor — Connect with Everyone</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#e11d48">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Barchalor">
-<style id="barchalor-brand-icon-style">
-.logo{display:flex;align-items:center;gap:8px}.logo img{width:34px;height:34px;display:block;border-radius:8px;object-fit:cover}#auth h1{display:flex;align-items:center;justify-content:center;gap:10px}#auth h1 img{width:48px;height:48px;border-radius:11px;object-fit:cover;vertical-align:middle}.splash-brand{display:flex;align-items:center;justify-content:center;gap:10px}.splash-brand .splash-mark{display:none}.splash-brand img{width:48px;height:48px;border-radius:12px;object-fit:cover}
-</style>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
@@ -613,16 +601,30 @@ button:disabled{filter:saturate(.65)}
 </style>
 <style id="barchalor-22-onboarding">#authChoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}#authChoice button{min-height:48px}#authForm[hidden],#signupWizard[hidden],#passwordSetup[hidden],.signup-step[hidden]{display:none!important}.signup-progress{font-size:13px;font-weight:800;color:#c62845;margin:4px 0 12px}.signup-step input{display:block;width:100%;padding:14px;margin:8px 0;border:1px solid #eadde0;border-radius:12px}.signup-step button{margin-top:10px;min-width:105px}.signup-hint{font-size:12px;color:#71676a;line-height:1.5;margin:7px 0 12px}.signup-label{display:block;font-weight:700;margin:10px 0 4px}#passwordSetup h2{font-size:21px;color:#c62845}#passwordSetup p{font-size:13px;line-height:1.5;margin:8px 0 14px}#passwordSetup .password-field{margin:10px 0}#passwordSetup .password-field input{width:100%;padding:13px 70px 13px 13px;border:1px solid #eadde0;border-radius:10px}#passwordSetup #finishSignup{width:100%;margin-top:12px}.modal-nav-actions{display:flex;gap:8px;align-items:center}.modal-back-button{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 14px!important;border:0!important;border-radius:12px!important;background:#ffe9ed!important;color:#b51e3d!important;font-weight:800!important;white-space:nowrap;z-index:100!important}.profile-modal .modal-title{position:sticky;top:-16px;z-index:8;background:#fff;padding:10px 0;margin-top:-10px}.profile-modal{padding-top:18px!important}@media(max-width:600px){.modal-back-button{min-height:44px;padding:10px 13px!important;font-size:14px}.profile-modal .modal-title{top:-16px}.signup-step button{min-height:45px}} </style>
 <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.8.js"></script>
+
+<meta name="description" content="Connect, share and meet new people on Barchalor.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barchalor">
+<meta property="og:title" content="Barchalor — Connect, Share &amp; Meet">
+<meta property="og:description" content="Connect, share and meet new people on Barchalor.">
+<meta property="og:url" content="https://qlitobadys-lab.github.io/barchalor-app/">
+<meta property="og:image" content="https://qlitobadys-lab.github.io/barchalor-app/barchalor-social-preview-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Barchalor — Connect, Share &amp; Meet">
+<meta name="twitter:description" content="Connect, share and meet new people on Barchalor.">
+<meta name="twitter:image" content="https://qlitobadys-lab.github.io/barchalor-app/barchalor-social-preview-1200x630.jpg">
 </head>
 <body>
 <div id="barchalorSplash" role="status" aria-label="Barchalor is loading">
-  <div class="splash-brand"><img src="icon-192.png" alt="Barchalor logo"><span>barchalor</span></div>
+  <div class="splash-brand"><span class="splash-mark">b</span><span>barchalor</span></div>
   <div class="splash-tagline">Your community. Your people.</div>
   <div class="splash-loader" aria-hidden="true"></div>
 </div>
-<header><div class="logo"><img src="icon-192.png" alt="Barchalor logo">barchalor</div><div class="header-actions"><div id="account"></div><button id="qcoinOpenButton" class="qcoin-header-button" type="button" aria-label="Open Q Coin wallet">🪙 <span>Q Wallet</span> <b id="qcoinHeaderBalance">—</b></button><div id="notificationWrap"><button id="notificationButton" class="notification-button" type="button" aria-label="Notifications" title="Notifications" aria-expanded="false">🔔 <span id="notificationBadge" class="notification-badge" hidden>0</span></button><div id="notificationPanel" class="notification-panel" role="region" aria-label="Notifications"><div class="notification-panel-head"><strong>Notifications</strong><div class="notification-head-actions"><button id="markNotificationsRead" type="button">Mark all read</button><button id="closeNotifications" class="notification-close" type="button" aria-label="Close notifications">← Back</button></div></div><div id="notificationList"><div class="notification-empty">Loading notifications…</div></div></div></div><button id="profileButton" class="profile-trigger" style="display:none" type="button">My profile</button></div></header>
+<header><div class="logo">barchalor</div><div class="header-actions"><div id="account"></div><button id="qcoinOpenButton" class="qcoin-header-button" type="button" aria-label="Open Q Coin wallet">🪙 <span>Q Wallet</span> <b id="qcoinHeaderBalance">—</b></button><div id="notificationWrap"><button id="notificationButton" class="notification-button" type="button" aria-label="Notifications" title="Notifications" aria-expanded="false">🔔 <span id="notificationBadge" class="notification-badge" hidden>0</span></button><div id="notificationPanel" class="notification-panel" role="region" aria-label="Notifications"><div class="notification-panel-head"><strong>Notifications</strong><div class="notification-head-actions"><button id="markNotificationsRead" type="button">Mark all read</button><button id="closeNotifications" class="notification-close" type="button" aria-label="Close notifications">← Back</button></div></div><div id="notificationList"><div class="notification-empty">Loading notifications…</div></div></div></div><button id="profileButton" class="profile-trigger" style="display:none" type="button">My profile</button></div></header>
 <div id="incomingChatToast" class="incoming-chat-toast" role="status" aria-live="polite" hidden><div class="toast-chat-avatar" id="incomingChatAvatar">B</div><div class="toast-chat-copy"><strong id="incomingChatName">New message</strong><span id="incomingChatPreview"></span></div><button type="button" id="closeIncomingChatToast" aria-label="Dismiss message notification">×</button></div>
-<section id="auth"><h1><img src="icon-192.png" alt="Barchalor logo">barchalor</h1><p>Your community. Your people.</p>
+<section id="auth"><h1>barchalor</h1><p>Your community. Your people.</p>
 <div id="authChoice"><button id="showLogin" class="primary" type="button">Log In</button><button id="showSignup" class="secondary" type="button">Sign Up</button></div>
 <form id="authForm" hidden><input id="email" type="email" placeholder="Email address" autocomplete="email" required><div class="password-field"><input id="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button></div><button id="authButton" class="primary" type="submit">Log in</button></form>
 <div id="signupWizard" hidden><div class="signup-progress" id="signupProgress">Step 1 of 3</div>
