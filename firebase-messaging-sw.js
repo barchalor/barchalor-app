@@ -1,7 +1,7 @@
+
 importScripts(
   "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"
 );
-
 importScripts(
   "https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"
 );
@@ -17,6 +17,9 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+const BARCHALOR_URL = "https://barchalor.github.io/barchalor-app/";
+const BARCHALOR_ICON = BARCHALOR_URL + "favicon.ico";
+
 messaging.onBackgroundMessage((payload) => {
   const title =
     payload?.notification?.title ||
@@ -30,12 +33,10 @@ messaging.onBackgroundMessage((payload) => {
 
   self.registration.showNotification(title, {
     body: body,
-    icon: "https://qlitobadys-lab.github.io/barchalor-app/favicon.ico",
-    badge: "https://qlitobadys-lab.github.io/barchalor-app/favicon.ico",
+    icon: BARCHALOR_ICON,
+    badge: BARCHALOR_ICON,
     data: {
-      url:
-        payload?.data?.url ||
-        "https://qlitobadys-lab.github.io/barchalor-app/"
+      url: payload?.data?.url || BARCHALOR_URL
     }
   });
 });
@@ -44,8 +45,7 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   const target =
-    event.notification.data?.url ||
-    "https://qlitobadys-lab.github.io/barchalor-app/";
+    event.notification.data?.url || BARCHALOR_URL;
 
   event.waitUntil(
     (async () => {
