@@ -868,8 +868,44 @@ async function savePushSubscription() {
   if (!FIREBASE_VAPID_PUBLIC_KEY || FIREBASE_VAPID_PUBLIC_KEY.length < 50) throw new Error('Firebase Web Push public key is missing.');
   const appBase = new URL('./', window.location.href);
   const workerUrl = new URL('firebase-messaging-sw.js', appBase);
-  const sw = await navigator.serviceWorker.register(workerUrl.pathname, { scope: appBase.pathname });
-  const token = await firebaseMessaging.getToken({ vapidKey: FIREBASE_VAPID_PUBLIC_KEY, serviceWorkerRegistration: sw });
+  // Register the app's worker, then wait until THIS registration has an active worker
+  // before Firebase tries to create the browser push subscription.
+  const sw = await navigator.serviceWorker.register(workerUrl.href, {
+    scope: appBase.pathname,
+    updateViaCache: 'none'
+  });
+
+  if (!sw.active) {
+    const workerToWaitFor = sw.installing || sw.waiting;
+    if (!workerToWaitFor) {
+      throw new Error('Barchalor service worker registered but has no installing, waiting, or active worker. Please refresh the page and try again.');
+    }
+
+    await new Promise((resolve, reject) => {
+      const checkWorkerState = () => {
+        if (workerToWaitFor.state === 'activated' && sw.active) {
+          cleanup();
+          resolve();
+        } else if (workerToWaitFor.state === 'redundant') {
+          cleanup();
+          reject(new Error('Barchalor service worker installation failed. Please refresh and try again.'));
+        }
+      };
+      const cleanup = () => workerToWaitFor.removeEventListener('statechange', checkWorkerState);
+      workerToWaitFor.addEventListener('statechange', checkWorkerState);
+      checkWorkerState();
+    });
+  }
+
+  // Confirm the registration passed to Firebase has an active worker.
+  if (!sw.active) {
+    throw new Error('Barchalor service worker is not active yet. Please refresh the page and try again.');
+  }
+
+  const token = await firebaseMessaging.getToken({
+    vapidKey: FIREBASE_VAPID_PUBLIC_KEY,
+    serviceWorkerRegistration: sw
+  });
   if (!token) throw new Error('Firebase did not return a device token.');
   const { error } = await db.from('push_subscriptions').upsert({ user_id: currentUser.id, fcm_token: token, updated_at: new Date().toISOString() }, { onConflict: 'fcm_token' });
   if (error) throw new Error('Could not save this device notification token: ' + error.message);
