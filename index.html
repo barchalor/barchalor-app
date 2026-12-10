@@ -521,6 +521,60 @@ body.chat-page-open .conversation-item .avatar{width:48px;height:48px;flex:0 0 4
 
 /* Barchalor post/chat privacy update */
 .post-menu-wrap{margin-left:auto;position:relative}.post-menu-button{border:0;background:transparent;color:#a91d3a;font-size:22px;font-weight:800;padding:3px 9px;border-radius:9px}.post-menu-button:hover{background:#fff0f2}.post-menu-pop[hidden]{display:none}.post-menu-pop{position:absolute;right:0;top:34px;z-index:20;min-width:210px;background:#fff;border:1px solid #f0d7dd;border-radius:12px;box-shadow:0 10px 28px #70203320;padding:6px;display:grid;gap:3px}.post-menu-pop button{border:0;background:#fff;text-align:left;padding:10px;border-radius:8px;color:#38252b}.post-menu-pop button:hover{background:#fff0f2}.bubble.deleted{font-style:italic;color:#8a7b80;background:#f5f1f2;border-style:dashed;box-shadow:none}.conversation-item{touch-action:pan-y}.settings-row .privacy-switch{flex:0 0 auto}.last-seen-label{font-size:12px;color:#8b777d;margin-top:2px}
+
+/* Consistent profile-photo sizing across feed, chat, search and member lists. */
+.avatar:not(.profile-big){
+  width:52px !important;
+  height:52px !important;
+  min-width:52px !important;
+  min-height:52px !important;
+  flex:0 0 52px !important;
+  aspect-ratio:1 / 1;
+  overflow:hidden !important;
+  border-radius:14px !important;
+  display:grid;
+  place-items:center;
+}
+.avatar:not(.profile-big) img{
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  object-fit:cover !important;
+  object-position:center center;
+  border-radius:inherit !important;
+}
+.avatar.online:after{right:2px !important;bottom:2px !important}
+.profile-big{
+  width:76px !important;
+  height:76px !important;
+  min-width:76px !important;
+  min-height:76px !important;
+  flex:0 0 76px !important;
+  aspect-ratio:1 / 1;
+  overflow:hidden !important;
+}
+.profile-big img{
+  width:100% !important;height:100% !important;object-fit:cover !important;
+  display:block;border-radius:inherit;
+}
+/* Square crop editor */
+.avatar-crop-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(25,12,17,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.avatar-crop-backdrop.open{display:flex}
+.avatar-crop-dialog{width:min(430px,100%);max-height:92vh;overflow:auto;background:#fff;border:1px solid #f4dce1;border-radius:22px;padding:18px;box-shadow:0 22px 70px #0004}
+.avatar-crop-dialog h2{font-size:20px;margin-bottom:6px;color:#a91635}
+.avatar-crop-dialog p{font-size:13px;color:#786b70;margin-bottom:14px}
+.avatar-crop-stage{width:min(320px,100%);aspect-ratio:1/1;margin:0 auto 14px;overflow:hidden;border-radius:16px;background:#f7e9ec;touch-action:none}
+#avatarCropCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#avatarCropCanvas:active{cursor:grabbing}
+.avatar-crop-controls{display:grid;gap:8px;margin:12px 0 16px}
+.avatar-crop-controls label{font-size:13px;font-weight:750;color:#6f3442}
+.avatar-crop-controls input{width:100%;accent-color:#d91f43}
+.avatar-crop-actions{display:flex;gap:9px}
+.avatar-crop-actions button{flex:1}
+@media(max-width:480px){.avatar-crop-dialog{padding:15px}.avatar-crop-stage{width:min(290px,100%)}}
+
 </style>
 
 <style id="barchalor-splash-styles">
@@ -734,6 +788,23 @@ Thank you for believing in us.</div><div class="announcement-footer"><button id=
   </section>
 </div>
 <div id="qcoinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qcoinModalTitle"><section class="profile-modal qcoin-modal"><div class="modal-title"><div><h2 id="qcoinModalTitle">🪙 Q Coin Wallet</h2><p class="muted">Your Barchalor community balance</p></div><div class="modal-nav-actions"><button id="qcoinBackButton" class="modal-back-button" type="button">← Back</button><button id="qcoinClose" class="icon-close" type="button" aria-label="Close">✕</button></div></div><div class="qcoin-wallet-hero"><div class="qcoin-wallet-label">AVAILABLE BALANCE</div><div class="qcoin-wallet-total" id="qcoinModalBalance">— Q</div><div class="qcoin-wallet-naira" id="qcoinModalNaira">Cash value: pending wallet setup</div></div><div class="qcoin-wallet-rules"><div><span>Purchase rate</span><strong>100 Q = ₦1,500</strong></div><div><span>Cash-out rate</span><strong>100 Q = ₦1,000</strong></div><div><span>Minimum withdrawal</span><strong>100 Q</strong></div><div><span>Withdrawal fee</span><strong>₦200</strong></div></div><div class="qcoin-actions-grid"><button id="qcoinBuyButton" class="primary" type="button">＋ Buy Q Coins</button><button id="qcoinWithdrawButton" class="secondary" type="button" disabled>Withdraw (coming soon)</button></div><div id="qcoinWalletStatus" class="chat-status" role="status" aria-live="polite">Wallet setup is required before balances can be shown.</div><div class="qcoin-buy-options" id="qcoinBuyOptions" hidden><h3>Choose a Q Coin package</h3><div class="qcoin-package-grid"><button type="button" data-qcoin-package="100"><strong>100 Q</strong><span>₦1,500</span></button><button type="button" data-qcoin-package="200"><strong>200 Q</strong><span>₦3,000</span></button><button type="button" data-qcoin-package="300"><strong>300 Q</strong><span>₦4,500</span></button></div><p class="muted">Card checkout will be enabled only after the payment provider approves Barchalor's Q Coin model. Do not pay anyone manually.</p></div><div class="qcoin-history-heading"><h3>Recent activity</h3><button id="qcoinRefreshButton" type="button" class="small-button">Refresh</button></div><div id="qcoinHistory" class="qcoin-history"><p class="muted">No transactions loaded yet.</p></div><p class="qcoin-disclaimer">Q Coins are not available for real-money purchase or withdrawal in this setup yet. Wallet transfers and rewards activate after the database migration is installed and the business/payment model is approved.</p></section></div>
+
+<div id="avatarCropModal" class="avatar-crop-backdrop" role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
+  <section class="avatar-crop-dialog">
+    <h2 id="avatarCropTitle">Adjust your profile picture</h2>
+    <p>Move the photo to choose what appears. Use the slider to zoom in or out.</p>
+    <div class="avatar-crop-stage"><canvas id="avatarCropCanvas" width="320" height="320" aria-label="Move and crop your profile photo"></canvas></div>
+    <div class="avatar-crop-controls">
+      <label for="avatarCropZoom">Zoom</label>
+      <input id="avatarCropZoom" type="range" min="1" max="3" step="0.01" value="1">
+    </div>
+    <div class="avatar-crop-actions">
+      <button id="avatarCropCancel" class="secondary" type="button">Cancel</button>
+      <button id="avatarCropApply" class="primary" type="button">Use this photo</button>
+    </div>
+  </section>
+</div>
+
 <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><section class="profile-modal"><div class="modal-title"><h2 id="profileModalTitle">My profile</h2><div class="modal-nav-actions"><button id="profileBackButton" class="modal-back-button" type="button">← Back</button><button id="closeProfile" class="icon-close" type="button" aria-label="Close">✕</button></div></div><div class="profile-modal-tabs" role="tablist" aria-label="Profile menu"><button type="button" id="profileTabButton" class="profile-tab active" role="tab" aria-selected="true">👤 Profile</button><button type="button" id="settingsTabButton" class="profile-tab" role="tab" aria-selected="false">⚙️ Settings</button></div><div id="profileTabContent" class="profile-tab-content"><div class="profile-card"><div id="profileAvatarPreview" class="avatar profile-big">?</div><div><strong id="profilePreviewName">Your name</strong><div id="profilePreviewUsername" class="muted">@username</div><div id="profilePreviewBio" class="bio-text">Add a short bio about yourself.</div></div></div><form id="profileForm" class="profile-form"><label>Profile picture<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="muted">JPG, PNG, WEBP or GIF; maximum 5 MB.</div><button id="removeAvatar" class="secondary" type="button">Remove profile picture</button><label>Display name<input id="displayNameInput" maxlength="60" required placeholder="Your display name"></label><label>Username<input id="usernameInput" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="letters, numbers and underscore"></label><label>Bio<textarea id="bioInput" maxlength="180" placeholder="Tell people a little about yourself"></textarea></label><div id="profileStatus" class="chat-status" role="status"></div><button id="saveProfile" class="primary" type="submit">Save profile</button></form></div><section id="settingsTabContent" class="profile-tab-content" hidden><h3 class="settings-heading">Settings</h3><p class="muted settings-intro">Manage your Barchalor account and app preferences.</p><div class="settings-row"><div><strong>Signed-in account</strong><p id="settingsEmail" class="muted">Your account email</p></div><span>🔐</span></div><div class="settings-row"><div><strong>Appearance</strong><p class="muted">Light red and white theme</p></div><span class="theme-chip">Light</span></div><div class="settings-row"><div><strong>Private chats</strong><p class="muted">Your conversations are shown in the Private Chat section.</p></div><span>💬</span></div><div class="settings-row"><div><strong>Read Receipts</strong><p class="muted">Let other members know when you have read their messages.</p></div><label class="privacy-switch"><input id="readReceiptsToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Didn't Reply status</strong><p class="muted">Allow a sender to see this status if you read a message and don't reply within 24 hours.</p></div><label class="privacy-switch"><input id="noReplyToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Show my last seen</strong><p class="muted">Let other members see when you were last active.</p></div><label class="privacy-switch"><input id="lastSeenToggle" type="checkbox" checked><span>On</span></label></div><p id="messagePrivacyStatus" class="muted" role="status" aria-live="polite"></p><div class="settings-note">Keep your password private. Barchalor will never ask you to share your password in a chat.</div><button id="logout" class="secondary settings-logout" type="button" onclick="logout()">Log out</button><button id="settingsDoneButton" class="primary settings-done" type="button">Done</button></section></section></div>
 <script>
 
@@ -1399,7 +1470,95 @@ $('profileBackButton').addEventListener('click',()=> $('profileModal').classList
 $('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))$('profileModal').classList.remove('open')});
 async function loadMyProfile(){if(!currentUser)return;const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,last_seen_at,show_last_seen').eq('id',currentUser.id).maybeSingle();if(error){console.warn('Profile load:',error.message);return}myProfile=data||{id:currentUser.id,username:'member',display_name:'Member',avatar_url:null,bio:''};$('profileButton').style.display='inline-grid';$('profileButton').replaceChildren();if(myProfile.avatar_url){const headerAvatar=document.createElement('img');headerAvatar.src=myProfile.avatar_url;headerAvatar.alt='My profile picture';headerAvatar.onerror=()=>{if($('profileButton').contains(headerAvatar)){$('profileButton').textContent=(myProfile?.display_name||myProfile?.username||'U').trim().charAt(0).toUpperCase();$('profileButton').style.fontSize='22px';$('profileButton').style.color='#c93b4b';$('profileButton').style.fontWeight='800'}};$('profileButton').append(headerAvatar)}else{$('profileButton').textContent=(myProfile.display_name||myProfile.username||'U').trim().charAt(0).toUpperCase();$('profileButton').style.fontSize='22px';$('profileButton').style.color='#c93b4b';$('profileButton').style.fontWeight='800'}$('profileButton').title=(myProfile.display_name||'My profile')+' — Profile and Settings';$('profilePreviewName').textContent=myProfile.display_name||myProfile.username;$('profilePreviewUsername').textContent='@'+(myProfile.username||'member');$('profilePreviewBio').textContent=myProfile.bio||'Add a short bio about yourself.';$('profileAvatarPreview').replaceWith(makeAvatar(myProfile,'profile-big'));$('profileAvatarPreview').id='profileAvatarPreview';$('displayNameInput').value=myProfile.display_name||'';$('usernameInput').value=myProfile.username||'';$('bioInput').value=myProfile.bio||''}
 function openProfileEditor(){if(!currentUser)return;$('profileStatus').textContent='';$('profileModal').classList.add('open')}
-$('avatarFile').addEventListener('change',async()=>{const file=$('avatarFile').files[0];if(!file)return;if(!allowedTypes.includes(file.type)||file.size>5*1024*1024){$('profileStatus').textContent='Choose a JPG, PNG, WEBP or GIF no larger than 5 MB.';$('avatarFile').value='';return}try{$('profileStatus').textContent='Uploading profile picture…';const url=await uploadImage(file,'avatars');const {error}=await db.from('profiles').update({avatar_url:url}).eq('id',currentUser.id);if(error)throw error;await loadMyProfile();$('profileStatus').textContent='Profile picture updated.'}catch(error){$('profileStatus').textContent='Picture upload failed: '+error.message+' Check the existing Storage upload policy if needed.'}finally{$('avatarFile').value=''}});
+
+let avatarCropImage=null,avatarCropObjectUrl=null,avatarCropOffsetX=0,avatarCropOffsetY=0,avatarCropDrag=null;
+const avatarCropCanvas=$('avatarCropCanvas');
+const avatarCropContext=avatarCropCanvas.getContext('2d');
+function drawAvatarCrop(){
+  if(!avatarCropImage)return;
+  const size=avatarCropCanvas.width;
+  const zoom=Number($('avatarCropZoom').value)||1;
+  const scale=Math.max(size/avatarCropImage.naturalWidth,size/avatarCropImage.naturalHeight)*zoom;
+  const drawWidth=avatarCropImage.naturalWidth*scale,drawHeight=avatarCropImage.naturalHeight*scale;
+  const maxX=Math.max(0,(drawWidth-size)/2),maxY=Math.max(0,(drawHeight-size)/2);
+  avatarCropOffsetX=Math.max(-maxX,Math.min(maxX,avatarCropOffsetX));
+  avatarCropOffsetY=Math.max(-maxY,Math.min(maxY,avatarCropOffsetY));
+  const x=(size-drawWidth)/2+avatarCropOffsetX;
+  const y=(size-drawHeight)/2+avatarCropOffsetY;
+  avatarCropContext.clearRect(0,0,size,size);
+  avatarCropContext.fillStyle='#f7e9ec';
+  avatarCropContext.fillRect(0,0,size,size);
+  avatarCropContext.drawImage(avatarCropImage,x,y,drawWidth,drawHeight);
+}
+function closeAvatarCrop(){
+  $('avatarCropModal').classList.remove('open');
+  avatarCropImage=null;avatarCropDrag=null;
+  if(avatarCropObjectUrl){URL.revokeObjectURL(avatarCropObjectUrl);avatarCropObjectUrl=null}
+  $('avatarFile').value='';
+}
+$('avatarFile').addEventListener('change',()=>{
+  const file=$('avatarFile').files[0];if(!file)return;
+  if(!allowedTypes.includes(file.type)||file.size>5*1024*1024){
+    $('profileStatus').textContent='Choose a JPG, PNG, WEBP or GIF no larger than 5 MB.';
+    $('avatarFile').value='';return;
+  }
+  if(avatarCropObjectUrl)URL.revokeObjectURL(avatarCropObjectUrl);
+  avatarCropObjectUrl=URL.createObjectURL(file);
+  const image=new Image();
+  image.onload=()=>{
+    avatarCropImage=image;avatarCropOffsetX=0;avatarCropOffsetY=0;
+    $('avatarCropZoom').value='1';drawAvatarCrop();
+    $('avatarCropModal').classList.add('open');
+    $('profileStatus').textContent='Adjust the crop, then choose Use this photo.';
+  };
+  image.onerror=()=>{
+    $('profileStatus').textContent='This image could not be opened. Please choose another photo.';
+    closeAvatarCrop();
+  };
+  image.src=avatarCropObjectUrl;
+});
+$('avatarCropZoom').addEventListener('input',drawAvatarCrop);
+avatarCropCanvas.addEventListener('pointerdown',event=>{
+  if(!avatarCropImage)return;
+  avatarCropDrag={x:event.clientX,y:event.clientY,offsetX:avatarCropOffsetX,offsetY:avatarCropOffsetY};
+  avatarCropCanvas.setPointerCapture(event.pointerId);
+});
+avatarCropCanvas.addEventListener('pointermove',event=>{
+  if(!avatarCropDrag)return;
+  const rect=avatarCropCanvas.getBoundingClientRect();
+  const factor=avatarCropCanvas.width/rect.width;
+  avatarCropOffsetX=avatarCropDrag.offsetX+(event.clientX-avatarCropDrag.x)*factor;
+  avatarCropOffsetY=avatarCropDrag.offsetY+(event.clientY-avatarCropDrag.y)*factor;
+  drawAvatarCrop();
+});
+function stopAvatarCropDrag(){avatarCropDrag=null}
+avatarCropCanvas.addEventListener('pointerup',stopAvatarCropDrag);
+avatarCropCanvas.addEventListener('pointercancel',stopAvatarCropDrag);
+$('avatarCropCancel').addEventListener('click',closeAvatarCrop);
+$('avatarCropModal').addEventListener('click',event=>{if(event.target===$('avatarCropModal'))closeAvatarCrop()});
+$('avatarCropApply').addEventListener('click',async()=>{
+  if(!avatarCropImage||!currentUser)return;
+  const applyButton=$('avatarCropApply');applyButton.disabled=true;
+  $('profileStatus').textContent='Preparing your cropped picture…';
+  try{
+    const blob=await new Promise((resolve,reject)=>{
+      avatarCropCanvas.toBlob(result=>result?resolve(result):reject(new Error('Could not create the cropped image.')),'image/jpeg',0.92);
+    });
+    const croppedFile=new File([blob],`barchalor-avatar-${Date.now()}.jpg`,{type:'image/jpeg'});
+    $('profileStatus').textContent='Uploading cropped profile picture…';
+    const url=await uploadImage(croppedFile,'avatars');
+    const {error}=await db.from('profiles').update({avatar_url:url}).eq('id',currentUser.id);
+    if(error)throw error;
+    closeAvatarCrop();
+    await loadMyProfile();
+    await loadFeed();
+    await loadConversations();
+    $('profileStatus').textContent='Profile picture updated.';
+  }catch(error){
+    $('profileStatus').textContent='Picture upload failed: '+(error.message||'Unknown error')+' Check the existing Storage upload policy if needed.';
+  }finally{applyButton.disabled=false}
+});
+
 $('removeAvatar').addEventListener('click',async()=>{if(!currentUser)return;$('profileStatus').textContent='Removing profile picture…';const {error}=await db.from('profiles').update({avatar_url:null}).eq('id',currentUser.id);if(error){$('profileStatus').textContent='Could not remove picture: '+error.message;return}await loadMyProfile();$('profileStatus').textContent='Profile picture removed.'});
 $('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const display_name=$('displayNameInput').value.trim(),username=$('usernameInput').value.trim().toLowerCase(),bio=$('bioInput').value.trim();if(display_name.length<1||username.length<3||!/^[a-z0-9_]+$/.test(username)){$('profileStatus').textContent='Enter a display name and a username of 3–24 letters, numbers or underscores.';return}const save=$('saveProfile');save.disabled=true;$('profileStatus').textContent='Saving profile…';try{const {data:existing,error:checkError}=await db.from('profiles').select('id').eq('username',username).neq('id',currentUser.id).maybeSingle();if(checkError)throw checkError;if(existing)throw new Error('That username is already in use. Try another one.');const {error}=await db.from('profiles').update({display_name,username,bio:bio||null}).eq('id',currentUser.id);if(error)throw error;await loadMyProfile();await loadFeed();await loadConversations();$('profileStatus').textContent='Profile saved successfully.'}catch(error){$('profileStatus').textContent='Could not save profile: '+error.message}finally{save.disabled=false}});
 // Realtime presence is temporary: a member appears online while their app session is connected.
