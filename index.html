@@ -576,27 +576,26 @@ body.chat-page-open .conversation-item .avatar{width:48px;height:48px;flex:0 0 4
 @media(max-width:480px){.avatar-crop-dialog{padding:15px}.avatar-crop-stage{width:min(290px,100%)}}
 
 
-/* Modern Barchalor action sheet and confirmation dialog */
-.barchalor-action-backdrop{position:fixed;inset:0;z-index:12000;background:rgba(24,12,17,.48);display:none;align-items:flex-end;justify-content:center;padding:14px;}
-.barchalor-action-backdrop.open{display:flex;}
-.barchalor-action-sheet{width:min(520px,100%);background:#fff;border:1px solid #f1d9df;border-radius:22px;padding:18px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 18px 60px #19071140;animation:barchalorSheetIn .18s ease-out;}
-.barchalor-action-sheet h3{font-size:18px;margin:0 0 5px;color:#281b20;}
-.barchalor-action-sheet p{font-size:13px;color:#88777d;margin:0 0 14px;}
-.barchalor-action-list{display:grid;gap:8px;}
-.barchalor-action-list button,.barchalor-action-cancel{width:100%;min-height:48px;border:1px solid #f0dce1;border-radius:13px;background:#fff8fa;color:#702039;font-size:15px;font-weight:750;text-align:left;padding:12px 14px;}
-.barchalor-action-list button.danger{background:#fff0f2;border-color:#f4cbd3;color:#c01f40;}
-.barchalor-action-cancel{margin-top:9px;text-align:center;background:#f5f3f4;color:#55484d;border-color:#eee9eb;}
-.barchalor-confirm-backdrop{position:fixed;inset:0;z-index:12001;background:rgba(24,12,17,.52);display:none;align-items:center;justify-content:center;padding:20px;}
-.barchalor-confirm-backdrop.open{display:flex;}
-.barchalor-confirm-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:21px;box-shadow:0 18px 60px #19071140;}
-.barchalor-confirm-card h3{font-size:18px;margin:0 0 8px;color:#281b20;}
-.barchalor-confirm-card p{font-size:14px;line-height:1.5;color:#75666c;margin:0 0 18px;}
-.barchalor-confirm-actions{display:flex;gap:9px;}
-.barchalor-confirm-actions button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:800;background:#f3eff0;color:#51434a;}
-.barchalor-confirm-actions button.danger{background:#d51f43;color:#fff;}
-.conversation-more-action{flex:0 0 34px;width:34px;height:38px;border:0;border-radius:10px;background:transparent;color:#a51d3b;font-size:24px;font-weight:900;display:grid;place-items:center;margin-left:4px;}
-.conversation-more-action:active{background:#ffe9ee;}
-@keyframes barchalorSheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+/* Barchalor modern delete menus - isolated styles */
+.barchalor-delete-backdrop{position:fixed;inset:0;z-index:20000;background:rgba(20,10,15,.48);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.barchalor-delete-backdrop.open{display:flex}
+.barchalor-delete-sheet{width:min(520px,100%);background:#fff;border:1px solid #f0d9df;border-radius:22px;padding:18px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 18px 60px #19071140}
+.barchalor-delete-sheet h3{font-size:18px;margin:0 0 5px;color:#281b20}
+.barchalor-delete-sheet p{font-size:13px;color:#88777d;margin:0 0 14px}
+.barchalor-delete-actions{display:grid;gap:8px}
+.barchalor-delete-actions button,.barchalor-delete-cancel{width:100%;min-height:48px;border:1px solid #f0dce1;border-radius:13px;background:#fff8fa;color:#702039;font-size:15px;font-weight:750;text-align:left;padding:12px 14px}
+.barchalor-delete-actions button.danger{background:#fff0f2;border-color:#f4cbd3;color:#c01f40}
+.barchalor-delete-cancel{margin-top:9px;text-align:center;background:#f5f3f4;color:#55484d;border-color:#eee9eb}
+.barchalor-delete-confirm{position:fixed;inset:0;z-index:20001;background:rgba(20,10,15,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.barchalor-delete-confirm.open{display:flex}
+.barchalor-delete-confirm-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:21px;box-shadow:0 18px 60px #19071140}
+.barchalor-delete-confirm-card h3{font-size:18px;margin:0 0 8px;color:#281b20}
+.barchalor-delete-confirm-card p{font-size:14px;line-height:1.5;color:#75666c;margin:0 0 18px}
+.barchalor-delete-confirm-buttons{display:flex;gap:9px}
+.barchalor-delete-confirm-buttons button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:800;background:#f3eff0;color:#51434a}
+.barchalor-delete-confirm-buttons button.danger{background:#d51f43;color:#fff}
+.conversation-delete-more{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:36px;margin-left:5px;border:0;border-radius:10px;background:transparent;color:#a51d3b;font-size:23px;font-weight:900;cursor:pointer}
+.conversation-delete-more:active{background:#ffe9ee}
 
 </style>
 
@@ -1281,25 +1280,7 @@ async function loadFeed(reset=true){
 function maybeLoadMoreFeed(){if(!currentUser||feedLoading||(!feedHasMore&&!rankedFeedQueue.length)||document.body.classList.contains('chat-page-open'))return;const nearBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-900;if(nearBottom)loadFeed(false)}
 window.addEventListener('scroll',()=>{if(feedRefreshTimer)clearTimeout(feedRefreshTimer);feedRefreshTimer=setTimeout(maybeLoadMoreFeed,120)},{passive:true});
 
-
-function closeBarchalorActionSheet(){const modal=$('barchalorActionBackdrop');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('barchalorActionList').replaceChildren()}
-function openBarchalorActionSheet(title,description,actions){
- const modal=$('barchalorActionBackdrop'),list=$('barchalorActionList');
- $('barchalorActionTitle').textContent=title;$('barchalorActionDescription').textContent=description||'';list.replaceChildren();
- actions.forEach(action=>{const button=document.createElement('button');button.type='button';button.textContent=action.label;if(action.danger)button.classList.add('danger');button.addEventListener('click',async()=>{closeBarchalorActionSheet();await action.run()});list.append(button)});
- modal.classList.add('open');modal.setAttribute('aria-hidden','false');
-}
-let barchalorConfirmResolver=null;
-function closeBarchalorConfirm(result=false){const modal=$('barchalorConfirmBackdrop');modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('barchalorConfirmAccept').onclick=null;const resolve=barchalorConfirmResolver;barchalorConfirmResolver=null;if(resolve)resolve(result)}
-function confirmBarchalorAction(title,description,confirmLabel='Delete'){
- return new Promise(resolve=>{barchalorConfirmResolver=resolve;const modal=$('barchalorConfirmBackdrop'),accept=$('barchalorConfirmAccept');$('barchalorConfirmTitle').textContent=title;$('barchalorConfirmDescription').textContent=description;accept.textContent=confirmLabel;modal.classList.add('open');modal.setAttribute('aria-hidden','false');accept.onclick=()=>closeBarchalorConfirm(true)})
-}
-$('barchalorActionCancel').addEventListener('click',closeBarchalorActionSheet);
-$('barchalorActionBackdrop').addEventListener('click',event=>{if(event.target===$('barchalorActionBackdrop'))closeBarchalorActionSheet()});
-$('barchalorConfirmBackdrop').addEventListener('click',event=>{if(event.target===$('barchalorConfirmBackdrop'))closeBarchalorConfirm(false)});
-$('barchalorConfirmCancel').addEventListener('click',()=>closeBarchalorConfirm(false));
-
-function renderPost(post,profile,likeCount){const article=document.createElement('article');article.className='post';article.dataset.postId=String(post.id);article.dataset.likeCount=String(likeCount);const head=document.createElement('div');head.className='post-head';const avatar=makeAvatar(profile);avatar.dataset.userId=profile?.id||post.user_id;const details=document.createElement('div');const name=document.createElement('strong');name.textContent=profile?.display_name||profile?.username||'Barchalor member';const time=document.createElement('div');time.className='muted';time.textContent=niceTime(post.created_at);details.append(name,time);head.append(avatar,details);const menuWrap=document.createElement('div');menuWrap.className='post-menu-wrap';const menuBtn=document.createElement('button');menuBtn.type='button';menuBtn.className='post-menu-button';menuBtn.textContent='⋮';menuBtn.setAttribute('aria-label','Post options');const menu=document.createElement('div');menu.className='post-menu-pop';menu.hidden=true;menuBtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden});menuWrap.append(menuBtn,menu);head.append(menuWrap);if(currentUser&&post.user_id===currentUser.id){const edit=document.createElement('button');edit.type='button';edit.textContent='✏️ Edit post';edit.addEventListener('click',async()=>{menu.hidden=true;const updated=prompt('Edit your post text:',post.content||'');if(updated===null)return;const {error}=await db.from('posts').update({content:updated.trim()}).eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not edit post: '+error.message);return}post.content=updated.trim();content.textContent=post.content;content.style.display=post.content?'':'none';});const del=document.createElement('button');del.type='button';del.textContent='🗑️ Delete post';del.addEventListener('click',async()=>{menu.hidden=true;if(!await confirmBarchalorAction('Delete this post?','This post will be permanently removed from Barchalor. This cannot be undone.'))return;const {error}=await db.from('posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not delete post: '+error.message);return}article.remove()});menu.append(edit,del)}else{const hide=document.createElement('button');hide.type='button';hide.textContent="I don't want to see this post again";hide.addEventListener('click',async()=>{menu.hidden=true;const {error}=await db.from('barchalor_hidden_posts').insert({post_id:post.id,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not hide post: '+error.message);return}article.remove()});menu.append(hide)}const content=document.createElement('div');content.className='post-content';content.textContent=post.content||'';if(!post.content)content.style.display='none';const actions=document.createElement('div');actions.className='post-actions';const lb=document.createElement('button');lb.className=likedPosts.has(String(post.id))?'liked':'';lb.textContent='👍 Like ('+likeCount+')';lb.addEventListener('click',()=>toggleLike(post.id));const cb=document.createElement('button');cb.textContent='💬 Comments';cb.addEventListener('click',()=>{const f=article.querySelector('.comment-form');if(f)f.hidden=!f.hidden});const gift=document.createElement('button');gift.type='button';gift.className='qcoin-gift-button';gift.textContent='🎁 Gift 1 Q';gift.addEventListener('click',()=>giftQCoinToPost(post.id,gift));actions.append(lb,cb,gift);let milestone=null;if(post.image_url){milestone=document.createElement('div');milestone.className='qcoin-milestone';milestone.textContent='🪙 Photo reward: 1 Q Coin for every 50 likes. '+Math.max(0,50-(likeCount%50))+' likes to the next milestone.';}const comments=document.createElement('div');comments.className='comments';const form=document.createElement('form');form.className='comment-form';form.hidden=true;const input=document.createElement('input');input.placeholder='Write a comment...';input.maxLength=2000;input.required=true;const send=document.createElement('button');send.textContent='Send';send.type='submit';form.append(input,send);form.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please log in to comment.');return}const text=input.value.trim();if(!text)return;send.disabled=true;const {data:newComment,error}=await db.from('comments').insert({post_id:post.id,user_id:currentUser.id,content:text}).select('id').single();send.disabled=false;if(error){alert('Comment failed: '+error.message);return}try{await createNotificationForPost(post.id,'comment')}catch(notificationError){console.warn('Comment notification could not be created:',notificationError.message)}if(newComment?.id)sendPushForEvent('comment',newComment.id);input.value='';await loadComments(post.id,comments)});article.append(head);if(post.image_url){const image=document.createElement('img');image.className='post-image';image.src=post.image_url;image.alt='Photo shared in a Barchalor post';image.loading='lazy';article.append(content,image,milestone,actions,comments,form)}else article.append(content,actions,comments,form);$('feed').append(article);loadComments(post.id,comments)}
+function renderPost(post,profile,likeCount){const article=document.createElement('article');article.className='post';article.dataset.postId=String(post.id);article.dataset.likeCount=String(likeCount);const head=document.createElement('div');head.className='post-head';const avatar=makeAvatar(profile);avatar.dataset.userId=profile?.id||post.user_id;const details=document.createElement('div');const name=document.createElement('strong');name.textContent=profile?.display_name||profile?.username||'Barchalor member';const time=document.createElement('div');time.className='muted';time.textContent=niceTime(post.created_at);details.append(name,time);head.append(avatar,details);const menuWrap=document.createElement('div');menuWrap.className='post-menu-wrap';const menuBtn=document.createElement('button');menuBtn.type='button';menuBtn.className='post-menu-button';menuBtn.textContent='⋮';menuBtn.setAttribute('aria-label','Post options');const menu=document.createElement('div');menu.className='post-menu-pop';menu.hidden=true;menuBtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden});menuWrap.append(menuBtn,menu);head.append(menuWrap);if(currentUser&&post.user_id===currentUser.id){const edit=document.createElement('button');edit.type='button';edit.textContent='✏️ Edit post';edit.addEventListener('click',async()=>{menu.hidden=true;const updated=prompt('Edit your post text:',post.content||'');if(updated===null)return;const {error}=await db.from('posts').update({content:updated.trim()}).eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not edit post: '+error.message);return}post.content=updated.trim();content.textContent=post.content;content.style.display=post.content?'':'none';});const del=document.createElement('button');del.type='button';del.textContent='🗑️ Delete post';del.addEventListener('click',async()=>{menu.hidden=true;if(!await confirmBarchalorDelete('Delete this post?','This post will be permanently removed. This action cannot be undone.'))return;const {error}=await db.from('posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not delete post: '+error.message);return}article.remove()});menu.append(edit,del)}else{const hide=document.createElement('button');hide.type='button';hide.textContent="I don't want to see this post again";hide.addEventListener('click',async()=>{menu.hidden=true;const {error}=await db.from('barchalor_hidden_posts').insert({post_id:post.id,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not hide post: '+error.message);return}article.remove()});menu.append(hide)}const content=document.createElement('div');content.className='post-content';content.textContent=post.content||'';if(!post.content)content.style.display='none';const actions=document.createElement('div');actions.className='post-actions';const lb=document.createElement('button');lb.className=likedPosts.has(String(post.id))?'liked':'';lb.textContent='👍 Like ('+likeCount+')';lb.addEventListener('click',()=>toggleLike(post.id));const cb=document.createElement('button');cb.textContent='💬 Comments';cb.addEventListener('click',()=>{const f=article.querySelector('.comment-form');if(f)f.hidden=!f.hidden});const gift=document.createElement('button');gift.type='button';gift.className='qcoin-gift-button';gift.textContent='🎁 Gift 1 Q';gift.addEventListener('click',()=>giftQCoinToPost(post.id,gift));actions.append(lb,cb,gift);let milestone=null;if(post.image_url){milestone=document.createElement('div');milestone.className='qcoin-milestone';milestone.textContent='🪙 Photo reward: 1 Q Coin for every 50 likes. '+Math.max(0,50-(likeCount%50))+' likes to the next milestone.';}const comments=document.createElement('div');comments.className='comments';const form=document.createElement('form');form.className='comment-form';form.hidden=true;const input=document.createElement('input');input.placeholder='Write a comment...';input.maxLength=2000;input.required=true;const send=document.createElement('button');send.textContent='Send';send.type='submit';form.append(input,send);form.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please log in to comment.');return}const text=input.value.trim();if(!text)return;send.disabled=true;const {data:newComment,error}=await db.from('comments').insert({post_id:post.id,user_id:currentUser.id,content:text}).select('id').single();send.disabled=false;if(error){alert('Comment failed: '+error.message);return}try{await createNotificationForPost(post.id,'comment')}catch(notificationError){console.warn('Comment notification could not be created:',notificationError.message)}if(newComment?.id)sendPushForEvent('comment',newComment.id);input.value='';await loadComments(post.id,comments)});article.append(head);if(post.image_url){const image=document.createElement('img');image.className='post-image';image.src=post.image_url;image.alt='Photo shared in a Barchalor post';image.loading='lazy';article.append(content,image,milestone,actions,comments,form)}else article.append(content,actions,comments,form);$('feed').append(article);loadComments(post.id,comments)}
 async function toggleLike(postId){if(!currentUser){alert('Please log in to like posts.');return}const article=[...document.querySelectorAll('.post[data-post-id]')].find(el=>el.dataset.postId===String(postId));const button=article?.querySelector('.post-actions button');if(!article||!button||button.disabled)return;button.disabled=true;try{const {data:existing,error:fe}=await db.from('post_likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();if(fe)throw new Error('Could not check like: '+fe.message);let error,newLike=null;if(existing)({error}=await db.from('post_likes').delete().eq('id',existing.id));else ({data:newLike,error}=await db.from('post_likes').insert({post_id:postId,user_id:currentUser.id}).select('id').single());if(error)throw new Error('Like failed: '+error.message);let count=Number(article.dataset.likeCount||0);count+=existing?-1:1;count=Math.max(0,count);article.dataset.likeCount=String(count);button.textContent='👍 Like ('+count+')';button.classList.toggle('liked',!existing);const milestone=article.querySelector('.qcoin-milestone');if(milestone)milestone.textContent='🪙 Photo reward: 1 Q Coin for every 50 likes. '+Math.max(0,50-(count%50))+' likes to the next milestone.';if(existing)likedPosts.delete(String(postId));else{likedPosts.add(String(postId));try{await createNotificationForPost(postId,'like')}catch(notificationError){console.warn('Like notification could not be created:',notificationError.message)}if(newLike?.id)sendPushForEvent('like',newLike.id)}}catch(error){alert(error.message||'Could not update like. Please try again.')}finally{button.disabled=false}}
 async function loadComments(postId,container){const {data,error}=await db.from('comments').select('id,user_id,content,created_at').eq('post_id',postId).order('created_at',{ascending:true});if(error){container.textContent='Could not load comments.';return}container.replaceChildren();for(const comment of data||[]){const row=document.createElement('div');row.className='comment';const text=document.createElement('span');text.textContent=comment.content;row.append(text);container.append(row)}}
 // Member search and private conversations
@@ -1392,7 +1373,7 @@ async function loadConversations(options={}){
    const time=document.createElement('span');time.className='conversation-time';time.textContent=latest?.created_at?niceTime(latest.created_at):'';side.append(time);
    if(unread){const dot=document.createElement('span');dot.className='conversation-unread-dot';dot.setAttribute('aria-label',`${unread} unread messages`);side.append(dot)}
    meta.append(name,preview);button.append(av,meta,side);
-   const more=document.createElement('span');more.className='conversation-more-action';more.textContent='⋮';more.setAttribute('role','button');more.setAttribute('tabindex','0');more.setAttribute('aria-label','Conversation options');const showConversationOptions=event=>{event?.stopPropagation();openBarchalorActionSheet('Conversation options','Manage this conversation on your side.',[{label:'🗑️ Delete conversation',danger:true,run:async()=>{if(await confirmBarchalorAction('Delete conversation?','This removes the conversation from your list. The other participant will keep their copy.'))await hideConversationForMe(m.conversation_id)}}])};more.addEventListener('click',showConversationOptions);more.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showConversationOptions(event)}});button.append(more);button.addEventListener('click',()=>openConversation(m.conversation_id,person));frag.append(button);
+   const more=document.createElement('span');more.className='conversation-delete-more';more.textContent='⋮';more.setAttribute('role','button');more.setAttribute('tabindex','0');more.setAttribute('aria-label','Conversation options');const showConversationDeleteMenu=event=>{event?.stopPropagation();openBarchalorDeleteMenu('Conversation options','Delete this conversation from your list.',[{label:'🗑️ Delete conversation',danger:true,run:async()=>{if(await confirmBarchalorDelete('Delete conversation?','It will disappear from your conversation list. The other participant keeps their copy.'))await hideConversationForMe(m.conversation_id)}}])};more.addEventListener('click',showConversationDeleteMenu);more.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showConversationDeleteMenu(event)}});button.append(more);let pressTimer=null;button.addEventListener('pointerdown',event=>{if(event.target===more)return;pressTimer=setTimeout(()=>showConversationDeleteMenu(event),650)});['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>button.addEventListener(ev,()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}));button.addEventListener('click',event=>{if(event.target===more)return;openConversation(m.conversation_id,person)});frag.append(button);
    if(latest&&latest.sender_id!==currentUser.id)lastKnownIncomingMessageIds.add(String(latest.id));
   }
   box.replaceChildren(frag);
@@ -1401,6 +1382,52 @@ async function loadConversations(options={}){
  }catch(error){console.error('Conversation load failed:',error);box.textContent='Could not load conversations: '+error.message}
  finally{conversationLoadInProgress=false}
 }
+
+// Modern delete action sheet and confirmation dialog. These helpers are isolated
+// and keep the app's existing Supabase delete operations unchanged.
+function closeBarchalorDeleteMenu(){
+  const el=document.getElementById('barchalorDeleteMenu');
+  if(el)el.classList.remove('open');
+}
+function openBarchalorDeleteMenu(title,description,actions){
+  const modal=document.getElementById('barchalorDeleteMenu');
+  const titleEl=document.getElementById('barchalorDeleteTitle');
+  const descEl=document.getElementById('barchalorDeleteDescription');
+  const list=document.getElementById('barchalorDeleteActions');
+  if(!modal||!list)return;
+  titleEl.textContent=title;descEl.textContent=description||'';list.replaceChildren();
+  actions.forEach(action=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=action.label;
+    if(action.danger)button.classList.add('danger');
+    button.addEventListener('click',async()=>{
+      closeBarchalorDeleteMenu();
+      await action.run();
+    });
+    list.append(button);
+  });
+  modal.classList.add('open');
+}
+let barchalorDeleteConfirmResolve=null;
+function closeBarchalorDeleteConfirm(result){
+  const modal=document.getElementById('barchalorDeleteConfirm');
+  if(modal)modal.classList.remove('open');
+  const resolve=barchalorDeleteConfirmResolve;
+  barchalorDeleteConfirmResolve=null;
+  if(resolve)resolve(Boolean(result));
+}
+function confirmBarchalorDelete(title,description,confirmLabel='Delete'){
+  return new Promise(resolve=>{
+    barchalorDeleteConfirmResolve=resolve;
+    document.getElementById('barchalorDeleteConfirmTitle').textContent=title;
+    document.getElementById('barchalorDeleteConfirmDescription').textContent=description;
+    const accept=document.getElementById('barchalorDeleteConfirmAccept');
+    accept.textContent=confirmLabel;
+    accept.onclick=()=>closeBarchalorDeleteConfirm(true);
+    document.getElementById('barchalorDeleteConfirm').classList.add('open');
+  });
+}
+
 async function hideConversationForMe(conversationId){const {error}=await db.from('barchalor_hidden_conversations').insert({conversation_id:conversationId,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not delete conversation: '+error.message);return}if(String(activeConversationId)===String(conversationId))returnToConversationList();await loadConversations()}
 async function openConversation(conversationId,person){activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send 1 Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin));$('chatHeader').append(av,meta,sendCoin);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
 async function sendQCoinToChatMember(button){
@@ -1472,7 +1499,7 @@ async function loadActiveMessages(){
  const {data:noReplyRows,error:noReplyError}=await db.from('barchalor_no_reply_tracking').select('message_id').eq('conversation_id',activeConversationId).eq('sender_id',currentUser.id).eq('status','pending').lte('expires_at',new Date().toISOString());
  if(!noReplyError)noReplyMessageIds=new Set((noReplyRows||[]).map(r=>String(r.message_id)));else console.warn('Could not load no-reply statuses:',noReplyError.message);
  box.replaceChildren();if(!messages?.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent='This is the beginning of your conversation. Say hello!';box.append(empty)}
- for(const m of messages){if(deletedForMe.has(String(m.id)))continue;const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===currentUser.id?' mine':'');if(m.deleted_for_everyone_at){bubble.classList.add('deleted');bubble.textContent='This message was deleted.';box.append(bubble);continue}if(m.image_url){const img=document.createElement('img');img.src=m.image_url;img.alt='Image sent in chat';img.loading='lazy';bubble.append(img)}if(m.content){const text=document.createElement('div');text.textContent=m.content;bubble.append(text)}const time=document.createElement('span');time.className='bubble-time';time.textContent=niceTime(m.created_at);bubble.append(time);if(m.sender_id===currentUser.id){const receipt=document.createElement('span');receipt.className='bubble-read'+(m.read_at?' seen':'');receipt.textContent=m.read_at?'✓✓ Seen':'✓ Sent';bubble.append(receipt);if(noReplyMessageIds.has(String(m.id))){const ignored=document.createElement('span');ignored.className='bubble-read';ignored.textContent=' · Didn’t Reply';ignored.style.color='#c93b4b';bubble.append(ignored)}}let pressTimer=null;const showMessageActions=()=>{const own=m.sender_id===currentUser.id;const actions=[];if(own)actions.push({label:'🗑️ Delete for everyone',danger:true,run:async()=>{if(!await confirmBarchalorAction('Delete for everyone?','Both people will see “This message was deleted.” This cannot be undone.'))return;const {error}=await db.rpc('barchalor_delete_message_for_everyone',{p_message_id:m.id});if(error)alert('Could not delete message: '+error.message);else await loadActiveMessages()}});actions.push({label:'Remove from my chat',danger:true,run:async()=>{if(!await confirmBarchalorAction('Delete for me?','This message will be removed from your chat only.'))return;const {error}=await db.from('barchalor_deleted_messages').insert({message_id:m.id,user_id:currentUser.id});if(error&&error.code!=='23505')alert('Could not delete message for you: '+error.message);else await loadActiveMessages()}});openBarchalorActionSheet('Message options','Choose what you want to do with this message.',actions)};bubble.addEventListener('contextmenu',e=>{e.preventDefault();showMessageActions()});bubble.addEventListener('pointerdown',()=>{pressTimer=setTimeout(showMessageActions,650)});['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>bubble.addEventListener(ev,()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}));box.append(bubble)}
+ for(const m of messages){if(deletedForMe.has(String(m.id)))continue;const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===currentUser.id?' mine':'');if(m.deleted_for_everyone_at){bubble.classList.add('deleted');bubble.textContent='This message was deleted.';box.append(bubble);continue}if(m.image_url){const img=document.createElement('img');img.src=m.image_url;img.alt='Image sent in chat';img.loading='lazy';bubble.append(img)}if(m.content){const text=document.createElement('div');text.textContent=m.content;bubble.append(text)}const time=document.createElement('span');time.className='bubble-time';time.textContent=niceTime(m.created_at);bubble.append(time);if(m.sender_id===currentUser.id){const receipt=document.createElement('span');receipt.className='bubble-read'+(m.read_at?' seen':'');receipt.textContent=m.read_at?'✓✓ Seen':'✓ Sent';bubble.append(receipt);if(noReplyMessageIds.has(String(m.id))){const ignored=document.createElement('span');ignored.className='bubble-read';ignored.textContent=' · Didn’t Reply';ignored.style.color='#c93b4b';bubble.append(ignored)}}let pressTimer=null;const showMessageActions=()=>{const own=m.sender_id===currentUser.id;const actions=[];if(own)actions.push({label:'🗑️ Delete for everyone',danger:true,run:async()=>{if(!await confirmBarchalorDelete('Delete for everyone?','Both people will see “This message was deleted.” This cannot be undone.'))return;const {error}=await db.rpc('barchalor_delete_message_for_everyone',{p_message_id:m.id});if(error)alert('Could not delete message: '+error.message);else await loadActiveMessages()}});actions.push({label:'Remove from my chat',danger:true,run:async()=>{if(!await confirmBarchalorDelete('Delete for me?','This message will be removed from your chat only.'))return;const {error}=await db.from('barchalor_deleted_messages').insert({message_id:m.id,user_id:currentUser.id});if(error&&error.code!=='23505')alert('Could not delete message for you: '+error.message);else await loadActiveMessages()}});openBarchalorDeleteMenu('Message options','Choose what you want to do with this message.',actions)};bubble.addEventListener('contextmenu',e=>{e.preventDefault();showMessageActions()});bubble.addEventListener('pointerdown',()=>{pressTimer=setTimeout(showMessageActions,650)});['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>bubble.addEventListener(ev,()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}));box.append(bubble)}
  if(wasNearBottom)box.scrollTop=box.scrollHeight;refreshingMessages=false;
  if(document.visibilityState==='visible')await markIncomingMessagesRead();
 }
@@ -1871,17 +1898,22 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
 </style>
 
 
-<div id="barchalorActionBackdrop" class="barchalor-action-backdrop" aria-hidden="true">
-  <section class="barchalor-action-sheet" role="dialog" aria-modal="true" aria-labelledby="barchalorActionTitle">
-    <h3 id="barchalorActionTitle">Options</h3><p id="barchalorActionDescription"></p>
-    <div id="barchalorActionList" class="barchalor-action-list"></div>
-    <button type="button" class="barchalor-action-cancel" id="barchalorActionCancel">Cancel</button>
+<div id="barchalorDeleteMenu" class="barchalor-delete-backdrop" role="dialog" aria-modal="true" aria-labelledby="barchalorDeleteTitle">
+  <section class="barchalor-delete-sheet">
+    <h3 id="barchalorDeleteTitle">Options</h3>
+    <p id="barchalorDeleteDescription"></p>
+    <div id="barchalorDeleteActions" class="barchalor-delete-actions"></div>
+    <button type="button" class="barchalor-delete-cancel" onclick="closeBarchalorDeleteMenu()">Cancel</button>
   </section>
 </div>
-<div id="barchalorConfirmBackdrop" class="barchalor-confirm-backdrop" aria-hidden="true">
-  <section class="barchalor-confirm-card" role="dialog" aria-modal="true" aria-labelledby="barchalorConfirmTitle">
-    <h3 id="barchalorConfirmTitle">Are you sure?</h3><p id="barchalorConfirmDescription"></p>
-    <div class="barchalor-confirm-actions"><button type="button" id="barchalorConfirmCancel">Cancel</button><button type="button" class="danger" id="barchalorConfirmAccept">Delete</button></div>
+<div id="barchalorDeleteConfirm" class="barchalor-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="barchalorDeleteConfirmTitle">
+  <section class="barchalor-delete-confirm-card">
+    <h3 id="barchalorDeleteConfirmTitle">Are you sure?</h3>
+    <p id="barchalorDeleteConfirmDescription"></p>
+    <div class="barchalor-delete-confirm-buttons">
+      <button type="button" onclick="closeBarchalorDeleteConfirm(false)">Cancel</button>
+      <button type="button" class="danger" id="barchalorDeleteConfirmAccept">Delete</button>
+    </div>
   </section>
 </div>
 
