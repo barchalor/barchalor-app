@@ -691,12 +691,13 @@ button:disabled{filter:saturate(.65)}
 <meta name="twitter:title" content="Barchalor — Connect, Share &amp; Meet">
 <meta name="twitter:description" content="Connect, share and meet new people on Barchalor.">
 <meta name="twitter:image" content="https://barchalor.github.io/barchalor-app/barchalor-social-preview-1200x630.jpg">
-<style id="barchalor-section-visibility-fix">
-/* Explicitly enforce section visibility: author display rules must not defeat [hidden]. */
-#app [hidden], #app .layout [hidden], #app main [hidden],
-#app #feed[hidden], #app #feedStatus[hidden], #app .composer[hidden],
-#app #chatPanel[hidden], #app #stagePage[hidden] { display:none !important; }
-#app #stagePage:not([hidden]) { display:block !important; }
+<style id="barchalor-feed-visibility-fix">
+/* Keep Feed and Stage as mutually exclusive views. Chat styles and behaviour are untouched. */
+#app #feed[hidden],
+#app #feedStatus[hidden],
+#app .composer[hidden],
+#app #stagePage[hidden] { display: none !important; }
+#app #stagePage:not([hidden]) { display: block !important; }
 </style>
 </head>
 <body>
@@ -1703,22 +1704,25 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  const el=id=>document.getElementById(id); let stageEvents=[];
  function showStage(event){
   if(event){event.preventDefault();event.stopPropagation();}
-  const stage=el('stagePage'),feed=el('feed'),feedStatus=el('feedStatus'),chat=el('chatPanel');
+  const stage=el('stagePage');
+  const feed=el('feed');
+  const feedStatus=el('feedStatus');
+  const chat=el('chatPanel');
   const composer=document.querySelector('.composer');
   if(!stage){console.error('Barchalor Stage: #stagePage was not found.');return;}
-  document.body.classList.remove('chat-page-open','chat-conversation-open');
   if(composer)composer.hidden=true;
   if(feed)feed.hidden=true;
   if(feedStatus)feedStatus.hidden=true;
   if(chat)chat.hidden=true;
   stage.hidden=false;
-  stage.style.display='block';
+  stage.style.removeProperty('display');
   document.getElementById('feedNavButton')?.classList.remove('active');
   document.getElementById('privateChatNavButton')?.classList.remove('active');
   document.getElementById('stageNavButton')?.classList.add('active');
-  window.scrollTo({top:0,behavior:'auto'});
+  window.scrollTo({top:0,behavior:'smooth'});
   if(typeof currentUser!=='undefined' && currentUser){
-    Promise.resolve().then(()=>{try{loadStage();checkStageRole();}catch(error){console.error('Barchalor Stage could not load:',error);const status=el('stagePerformanceStatus');if(status)status.textContent='Stage opened, but its content could not load. Please refresh and try again.';}});
+    try{loadStage();checkStageRole();}
+    catch(error){console.error('Barchalor Stage could not load:',error);const status=el('stagePerformanceStatus');if(status)status.textContent='Stage opened, but its content could not load. Please refresh and try again.';}
   }else{
     const status=el('stagePerformanceStatus');
     if(status)status.textContent='Please sign in to view Stage events.';
@@ -1726,21 +1730,16 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  }
  function showFeed(event){
   if(event){event.preventDefault();event.stopPropagation();}
-  document.body.classList.remove('chat-page-open','chat-conversation-open');
-  const stage=el('stagePage');if(stage){stage.hidden=true;stage.style.display='';}
+  const stage=el('stagePage');if(stage){stage.hidden=true;stage.style.setProperty('display','none','important');}
   const composer=document.querySelector('.composer');if(composer)composer.hidden=false;
   const feed=el('feed');if(feed)feed.hidden=false;
   const feedStatus=el('feedStatus');if(feedStatus)feedStatus.hidden=false;
-  const chat=el('chatPanel');if(chat)chat.hidden=true;
-  document.getElementById('privateChatNavButton')?.classList.remove('active');
+  const chat=el('chatPanel');if(chat)chat.hidden=false;
   document.getElementById('stageNavButton')?.classList.remove('active');
   document.getElementById('feedNavButton')?.classList.add('active');
-  window.scrollTo({top:0,behavior:'auto'});
+  window.scrollTo({top:0,behavior:'smooth'});
  }
- el('stageNavButton')?.addEventListener('click',showStage);
- el('feedNavButton')?.addEventListener('click',showFeed);
- el('stageBackToFeed')?.addEventListener('click',showFeed);
- el('stageRefresh')?.addEventListener('click',loadStage);
+ el('stageNavButton')?.addEventListener('click',showStage);el('feedNavButton')?.addEventListener('click',showFeed);el('stageBackToFeed')?.addEventListener('click',showFeed);el('stageRefresh')?.addEventListener('click',loadStage);
  function empty(box,msg){box.innerHTML='';const p=document.createElement('div');p.className='stage-empty';p.textContent=msg;box.append(p)}
  function formatSlot(slot){return new Date(slot).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Lagos'})}
 
