@@ -710,7 +710,7 @@ button:disabled{filter:saturate(.65)}
 </div>
 <div id="passwordSetup" hidden><h2>Create your password</h2><p>Verify your email successfully? Create a password to finish joining Barchalor.</p><div class="password-field"><input id="newPassword" type="password" minlength="8" placeholder="Create password" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div><div class="password-field"><input id="confirmPassword" type="password" minlength="8" placeholder="Confirm password" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div><button id="finishSignup" class="primary" type="button">Create account</button></div>
 <span class="switch" id="switchMode" hidden>Back to Log In</span><div id="status" role="status" aria-live="polite"></div></section>
-<section id="app"><nav id="quickChatNav" aria-label="Main navigation"><button id="feedNavButton" type="button" aria-label="Home feed" title="Home feed"><svg class="quick-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span class="quick-nav-label">Home feed</span></button><button id="privateChatNavButton" type="button" aria-label="Private chat and find people" title="Private chat and find people"><svg class="quick-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><circle cx="10.5" cy="10.5" r="2.8"/><path d="m12.6 12.6 2.2 2.2"/></svg><span id="chatNavUnreadBadge" class="chat-nav-unread" hidden>0</span><span class="quick-nav-label">Private chat</span></button><button id="stageNavButton" type="button" aria-label="Stage" title="Stage"><svg class="quick-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span class="quick-nav-label">Stage</span></button></nav><div class="layout"><aside class="panel left-panel"><section class="qcoin-sidebar-card"><div class="qcoin-card-top"><span>🪙 Q COIN WALLET</span><span class="qcoin-status-dot">●</span></div><div class="qcoin-sidebar-balance" id="qcoinSidebarBalance">— Q</div><div class="qcoin-sidebar-caption">Your Barchalor balance</div><button type="button" class="primary qcoin-wallet-action" id="qcoinSidebarOpen">Open wallet</button></section><h3>🌍 Your community</h3><p class="muted">Meet people, share your thoughts and join the conversation.</p><p class="muted" style="margin-top:12px">Use member search to start a private conversation.</p><h3 style="margin-top:20px">🟢 Members online</h3><div id="onlineMembers" class="online-list"><p class="muted">Connecting…</p></div></aside><main>
+<section id="app"><nav id="quickChatNav" aria-label="Main navigation"><button id="feedNavButton" type="button" aria-label="Home feed" title="Home feed"><span class="quick-nav-icon" aria-hidden="true">⌂</span><span class="quick-nav-label">Home</span></button><button id="privateChatNavButton" type="button" aria-label="Private chat and find people" title="Private chat and find people"><span class="quick-nav-icon quick-nav-chat" aria-hidden="true">☷</span><span id="chatNavUnreadBadge" class="chat-nav-unread" hidden>0</span><span class="quick-nav-label">Chat</span></button><button id="stageNavButton" type="button" aria-label="Stage" title="Stage"><span class="quick-nav-icon" aria-hidden="true">♩</span><span class="quick-nav-label">Stage</span></button></nav><div class="layout"><aside class="panel left-panel"><section class="qcoin-sidebar-card"><div class="qcoin-card-top"><span>🪙 Q COIN WALLET</span><span class="qcoin-status-dot">●</span></div><div class="qcoin-sidebar-balance" id="qcoinSidebarBalance">— Q</div><div class="qcoin-sidebar-caption">Your Barchalor balance</div><button type="button" class="primary qcoin-wallet-action" id="qcoinSidebarOpen">Open wallet</button></section><h3>🌍 Your community</h3><p class="muted">Meet people, share your thoughts and join the conversation.</p><p class="muted" style="margin-top:12px">Use member search to start a private conversation.</p><h3 style="margin-top:20px">🟢 Members online</h3><div id="onlineMembers" class="online-list"><p class="muted">Connecting…</p></div></aside><main>
 
 <div class="composer"><h3 style="margin-bottom:12px">Create a post</h3><form id="postForm"><textarea id="postText" maxlength="5000" placeholder="What's on your mind? (optional if you add a photo)"></textarea><div class="upload-row"><label for="postImage"><strong>📷 Add a photo</strong></label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Maximum 5 MB</span></div><div id="previewWrap" class="preview-wrap"><img id="imagePreview" alt="Selected image preview"><button id="removeImage" type="button" class="secondary">Remove photo</button></div><button id="postButton" class="primary" type="submit">Publish post</button></form></div><div id="feedStatus">Loading posts...</div><div id="feed"></div><section id="chatPanel"><div class="chat-page-heading"><button type="button" id="backToFeedButton" class="secondary">← Feed</button><h3>Private messages</h3></div><div class="chat-search-row"><input id="memberSearch" type="search" placeholder="Find members by name or username" maxlength="60"><button id="searchButton" class="primary" type="button">Search</button></div><div id="chatStatus" class="chat-status" aria-live="polite">Search for a member to start chatting.</div><div id="memberResults" class="member-results"></div><h4 style="margin-top:15px">Your conversations</h4><div id="conversationList" class="conversation-list"></div><div id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-header"></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div id="typingIndicator" class="chat-typing-indicator" aria-live="polite" hidden></div><form id="chatForm" class="chat-compose"><textarea id="chatText" maxlength="4000" placeholder="Write a private message..."></textarea><div class="chat-compose-bottom"><label for="chatImage">📷 Photo</label><input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Max 5 MB</span><button id="sendChatButton" class="primary" type="submit">Send</button></div></form></div></section>
 <section id="stagePage" hidden aria-labelledby="stageTitle">
@@ -2032,42 +2032,69 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
 
 
 
-/* Compact icon navigation: keep the original button IDs and click behavior. */
-#quickChatNav{align-items:center}
+/* Compact Barchalor navigation: preserve original button IDs and their existing click handlers. */
+#quickChatNav{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,2vw,18px);
+}
 #quickChatNav button{
   position:relative;
-  width:64px;
-  height:64px;
-  min-width:64px;
-  flex:0 0 64px;
+  width:58px;
+  min-width:58px;
+  max-width:84px;
+  height:54px;
+  min-height:54px;
+  flex:1 1 72px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:3px;
-  padding:7px 5px;
-  border-radius:17px;
-  font-size:11px;
-  line-height:1.1;
+  gap:1px;
+  padding:4px 5px;
+  border-radius:13px;
+  line-height:1;
+  font-size:10px;
   white-space:nowrap;
+  touch-action:manipulation;
 }
 #quickChatNav .quick-nav-icon{
-  width:25px;height:25px;display:block;
-  fill:none;stroke:currentColor;stroke-width:1.9;
-  stroke-linecap:round;stroke-linejoin:round;
+  display:block;
+  font-family:Arial,sans-serif;
+  font-size:23px;
+  line-height:25px;
+  font-weight:700;
+  pointer-events:none;
 }
-#quickChatNav .quick-nav-label{display:block;font-size:10px;font-weight:800}
-#quickChatNav #privateChatNavButton{background:#fff0f3;color:#a91d3d}
+#quickChatNav .quick-nav-chat{font-size:21px}
+#quickChatNav .quick-nav-label{
+  display:block;
+  font-size:9px;
+  line-height:12px;
+  font-weight:800;
+  pointer-events:none;
+}
 #quickChatNav .chat-nav-unread{
-  position:absolute;top:3px;right:4px;
-  min-width:17px;height:17px;padding:0 4px;
-  border-radius:999px;background:#e51e45;color:#fff;
-  font-size:10px;font-weight:900;line-height:17px;text-align:center;
+  position:absolute;
+  top:2px;
+  right:5px;
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:999px;
+  background:#e51e45;
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  line-height:16px;
+  text-align:center;
   box-shadow:0 1px 3px #0002;
+  pointer-events:none;
 }
 @media(max-width:600px){
-  #quickChatNav{justify-content:space-around;gap:12px;padding:8px 12px}
-  #quickChatNav button{width:64px;min-width:64px;flex:0 0 64px;height:62px}
+  #quickChatNav{gap:8px;padding:7px 9px}
+  #quickChatNav button{width:58px;min-width:58px;height:52px;min-height:52px;flex:1 1 0}
 }
 
 </style>
