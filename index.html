@@ -845,7 +845,13 @@ function returnToConversationList(){
 
 // Dedicated private-chat page: feed stays separate from conversations.
 function openPrivateChatPage(){
+  // Chat is a separate page: hide Stage before applying its full-screen layout.
+  const stage=document.getElementById('stagePage');
+  if(stage){stage.hidden=true;stage.style.display='';}
+  const chat=document.getElementById('chatPanel');
+  if(chat)chat.hidden=false;
   document.body.classList.add('chat-page-open');
+  document.getElementById('stageNavButton')?.classList.remove('active');
   document.getElementById('privateChatNavButton')?.classList.add('active');
   document.getElementById('feedNavButton')?.classList.remove('active');
   const panel=document.getElementById('chatPanel');
@@ -857,7 +863,12 @@ function openPrivateChatPage(){
 }
 function closePrivateChatPage(){
   document.body.classList.remove('chat-page-open');
+  const chat=document.getElementById('chatPanel');
+  if(chat)chat.hidden=true;
+  const stage=document.getElementById('stagePage');
+  if(stage){stage.hidden=true;stage.style.display='';}
   document.getElementById('privateChatNavButton')?.classList.remove('active');
+  document.getElementById('stageNavButton')?.classList.remove('active');
   document.getElementById('feedNavButton')?.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1696,12 +1707,10 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  const el=id=>document.getElementById(id); let stageEvents=[];
  function showStage(event){
   if(event){event.preventDefault();event.stopPropagation();}
-  const stage=el('stagePage');
-  const feed=el('feed');
-  const feedStatus=el('feedStatus');
-  const chat=el('chatPanel');
-  const composer=document.querySelector('.composer');
+  const stage=el('stagePage'),feed=el('feed'),feedStatus=el('feedStatus'),chat=el('chatPanel'),composer=document.querySelector('.composer');
   if(!stage){console.error('Barchalor Stage: #stagePage was not found.');return;}
+  // Exit Chat's full-screen mode and show Stage alone.
+  document.body.classList.remove('chat-page-open');
   if(composer)composer.hidden=true;
   if(feed)feed.hidden=true;
   if(feedStatus)feedStatus.hidden=true;
@@ -1719,15 +1728,18 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
     const status=el('stagePerformanceStatus');
     if(status)status.textContent='Please sign in to view Stage events.';
   }
-}
+ }
  function showFeed(event){
   if(event){event.preventDefault();event.stopPropagation();}
+  // Feed is its own view; Stage and Chat remain hidden.
+  document.body.classList.remove('chat-page-open');
   const stage=el('stagePage');if(stage){stage.hidden=true;stage.style.display='';}
   const composer=document.querySelector('.composer');if(composer)composer.hidden=false;
   const feed=el('feed');if(feed)feed.hidden=false;
   const feedStatus=el('feedStatus');if(feedStatus)feedStatus.hidden=false;
-  const chat=el('chatPanel');if(chat)chat.hidden=false;
+  const chat=el('chatPanel');if(chat)chat.hidden=true;
   document.getElementById('stageNavButton')?.classList.remove('active');
+  document.getElementById('privateChatNavButton')?.classList.remove('active');
   document.getElementById('feedNavButton')?.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
  }
