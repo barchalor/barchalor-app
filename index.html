@@ -699,6 +699,282 @@ button:disabled{filter:saturate(.65)}
 #app #stagePage[hidden] { display: none !important; }
 #app #stagePage:not([hidden]) { display: block !important; }
 </style>
+<style>
+/* Notification panel controls: provide a clear way to close the panel on phones and desktop. */
+.notification-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+#notificationPanel .notification-close{display:inline-flex;align-items:center;justify-content:center;border:1px solid #f1cbd2;background:#fff0f2;color:#bd2942;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+#notificationPanel .notification-close:hover{background:#ffe2e7}
+@media(max-width:700px){#notificationPanel .notification-panel-head{gap:8px;align-items:center}#notificationPanel .notification-head-actions{gap:7px}#notificationPanel .notification-close{padding:8px 10px;font-size:12px}}
+
+
+/* Barchalor modern full-width social feed. Mobile-first; no feed JS or database changes. */
+#app .layout{width:100%;max-width:860px;margin:0 auto;padding:12px 10px 32px}
+#app .layout>main{width:100%;min-width:0}
+#feed{width:100%;display:grid;gap:12px}
+.composer{
+  border:1px solid #f1e2e5;
+  border-radius:18px;
+  box-shadow:0 2px 10px rgba(40,10,20,.045);
+  padding:15px;
+  margin:0 0 12px;
+}
+.composer textarea{font-size:16px;min-height:58px}
+.post{
+  width:100%;
+  min-width:0;
+  padding:16px;
+  margin:0;
+  border:1px solid #f0e6e8;
+  border-radius:18px;
+  box-shadow:0 2px 10px rgba(40,10,20,.045);
+  overflow:hidden;
+}
+.post-head{align-items:center;margin-bottom:12px}
+.post-head strong{font-size:17px}
+.post-content{font-size:16px;line-height:1.48;margin-bottom:12px}
+.post-image{
+  width:100%;
+  max-width:100%;
+  max-height:78vh;
+  height:auto;
+  object-fit:contain;
+  border-radius:12px;
+  margin:0 0 12px;
+  background:#f4f4f4;
+}
+.qcoin-milestone{margin:0 0 10px}
+.post-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:6px;
+  border-top:1px solid #f0e8ea;
+  padding-top:10px;
+}
+.post-actions button{
+  flex:1 1 0;
+  min-width:0;
+  min-height:42px;
+  padding:9px 7px;
+  border-radius:10px;
+  white-space:normal;
+  font-size:14px;
+}
+.post-actions button.liked{background:#fff0f2}
+.comments{margin-top:10px}
+.comment-form input{font-size:14px}
+@media(max-width:600px){
+  #app .layout{
+    width:100%;
+    max-width:none;
+    padding:8px 0 24px;
+    margin:0;
+  }
+  #app .layout>main{width:100%;padding:0;margin:0}
+  #feed{gap:8px}
+  .composer{
+    width:100%;
+    border-left:0;border-right:0;
+    border-radius:0;
+    box-shadow:none;
+    padding:13px 15px;
+    margin:0 0 8px;
+  }
+  .post{
+    width:100%;
+    border-left:0;border-right:0;
+    border-radius:0;
+    box-shadow:none;
+    padding:13px 15px 12px;
+    margin:0;
+  }
+  .post-head{gap:10px;margin-bottom:12px}
+  .post .avatar{width:46px;height:46px;flex-basis:46px}
+  .post-head strong{font-size:16px}
+  .post-content{font-size:16px;margin-bottom:12px}
+  .post-image{
+    width:calc(100% + 30px);
+    max-width:none;
+    max-height:82vh;
+    margin:0 -15px 12px;
+    border-radius:0;
+    object-fit:contain;
+  }
+  .post-actions{margin-top:2px}
+  .post-actions button{font-size:13px;min-height:40px;padding:8px 4px}
+  .qcoin-milestone{font-size:13px;padding:10px 12px}
+  #feedStatus{padding:14px}
+}
+@media(min-width:601px){
+  #feed{gap:14px}
+  .post-image{max-height:820px}
+}
+
+
+
+/* Compact Barchalor navigation: preserve original button IDs and their existing click handlers. */
+#quickChatNav{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,2vw,18px);
+}
+#quickChatNav button{
+  position:relative;
+  width:58px;
+  min-width:58px;
+  max-width:84px;
+  height:54px;
+  min-height:54px;
+  flex:1 1 72px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  padding:4px 5px;
+  border-radius:13px;
+  line-height:1;
+  font-size:10px;
+  white-space:nowrap;
+  touch-action:manipulation;
+}
+#quickChatNav .quick-nav-icon{
+  display:block;
+  font-family:Arial,sans-serif;
+  font-size:23px;
+  line-height:25px;
+  font-weight:700;
+  pointer-events:none;
+}
+#quickChatNav .quick-nav-chat{font-size:21px}
+#quickChatNav .quick-nav-label{
+  display:block;
+  font-size:9px;
+  line-height:12px;
+  font-weight:800;
+  pointer-events:none;
+}
+#quickChatNav .chat-nav-unread{
+  position:absolute;
+  top:2px;
+  right:5px;
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:999px;
+  background:#e51e45;
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  line-height:16px;
+  text-align:center;
+  box-shadow:0 1px 3px #0002;
+  pointer-events:none;
+}
+@media(max-width:600px){
+  #quickChatNav{gap:8px;padding:7px 9px}
+  #quickChatNav button{width:58px;min-width:58px;height:52px;min-height:52px;flex:1 1 0}
+}
+
+</style>
+
+<style id="barchalor-nextgen-social-design">
+:root{
+ --red:#e73550;--red-dark:#c91f3d;--brand-soft:#fff0f2;--bg:#f4f5f9;
+ --white:#fff;--text:#20232b;--muted:#737987;--line:#e8eaf0;
+ --shadow:0 8px 28px rgba(22,28,45,.055);--shadow-hover:0 14px 34px rgba(22,28,45,.09)
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff 0,#f6f7fb 230px,#f4f5f9 100%);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(231,53,80,.25);outline-offset:2px}
+header{position:sticky;top:0;z-index:100;min-height:70px;padding:10px max(18px,calc((100% - 1440px)/2));display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(228,231,238,.9);box-shadow:0 4px 22px rgba(20,25,40,.045);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo{font-size:30px;font-weight:900;letter-spacing:-1.5px;color:var(--red);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo:before{content:"b";width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#ff8998,#df2948);color:#fff;font-size:27px;letter-spacing:-1px;box-shadow:0 6px 16px rgba(220,40,70,.22)}
+#account{font-size:12px;color:var(--muted);max-width:190px;overflow-wrap:anywhere}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-width:0}
+.primary{background:linear-gradient(135deg,#f45b70,#d92343);color:#fff;border:0;border-radius:12px;padding:11px 17px;font-weight:800;box-shadow:0 5px 14px rgba(221,38,67,.18)}
+.primary:hover{filter:brightness(1.035);box-shadow:0 8px 20px rgba(221,38,67,.24);transform:translateY(-1px)}
+.secondary,.profile-trigger,.notification-button{background:#fff;color:#424957;border:1px solid #e7e9ef;border-radius:12px;padding:9px 13px;font-weight:750}
+.secondary:hover,.profile-trigger:hover,.notification-button:hover{background:#fff0f2;border-color:#f5cbd2;color:var(--red-dark)}
+.profile-trigger{width:44px;height:44px;min-width:44px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;overflow:hidden}
+.profile-trigger img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#notificationWrap{position:relative;display:none;flex:0 0 auto}
+.notification-button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:18px}
+.notification-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:900}
+.notification-panel{width:min(370px,92vw);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 20px 55px rgba(20,25,40,.16);padding:14px}
+.notification-item{border-radius:12px;padding:12px}.notification-item:hover{background:#f7f8fb}.notification-item.unread{background:#fff0f2}
+#auth{width:min(450px,92%);margin:7vh auto;background:#fff;border:1px solid #eceef3;border-radius:26px;padding:34px;box-shadow:0 22px 70px rgba(28,34,52,.10)}
+#auth h1{font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--red)}
+#auth p{color:var(--muted)}#auth input,.signup-step input,#passwordSetup input{border:1px solid #e4e7ed;background:#fafbfc;border-radius:12px;padding:14px}
+#auth input:focus,.signup-step input:focus,#passwordSetup input:focus{border-color:#f08b9a;box-shadow:0 0 0 4px rgba(231,53,80,.08);outline:none}
+#auth .primary{min-height:48px}
+#app{min-height:calc(100vh - 70px)}
+#quickChatNav{position:sticky;top:70px;z-index:80;display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,46px);width:100%;padding:8px 16px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);box-shadow:0 3px 14px rgba(20,25,40,.035);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#quickChatNav button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;min-width:108px;min-height:44px;padding:8px 18px;border:1px solid transparent;border-radius:12px;background:transparent;color:#6d7481;font-size:13px;font-weight:800;touch-action:manipulation}
+#quickChatNav button:hover{background:#fff0f2;color:var(--red)}
+#quickChatNav button:focus-visible{outline:3px solid rgba(231,53,80,.2)}
+#quickChatNav .quick-nav-icon{font-size:22px;line-height:1;display:block;color:inherit}
+#quickChatNav .quick-nav-label{font-size:13px;line-height:1;font-weight:800}
+#quickChatNav .chat-nav-unread{position:absolute;top:1px;right:12px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:900;line-height:17px;text-align:center}
+.layout{width:100%;max-width:1440px;margin:0 auto;padding:24px 22px 48px;display:grid;grid-template-columns:250px minmax(0,690px) 270px;align-items:start;justify-content:center;gap:24px}
+.layout>main{min-width:0;width:100%}
+.panel,.composer,.post,#chatPanel,.stage-card{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
+.panel{padding:19px;position:sticky;top:136px;height:fit-content}
+.panel h3{font-size:15px;font-weight:850;letter-spacing:-.25px;margin-bottom:9px}
+.panel .muted,.muted{color:var(--muted)}
+.qcoin-sidebar-card{border:1px solid #f5d7dc!important;border-radius:17px!important;background:linear-gradient(145deg,#fff6f7,#fff)!important;box-shadow:0 8px 22px rgba(215,41,68,.07)!important}
+.composer{padding:19px;margin:0 0 16px;border-radius:19px}
+.composer h3{font-size:16px;font-weight:850;letter-spacing:-.35px}
+.composer textarea{min-height:78px;padding:14px 15px;border:1px solid #e8eaf0;border-radius:14px;background:#f8f9fb;font-size:15px;line-height:1.55}
+.composer textarea:focus,.chat-compose textarea:focus{border-color:#ef9aa7;box-shadow:0 0 0 4px rgba(231,53,80,.07);outline:none}
+.upload-row{padding-top:3px}.upload-row label{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #f4d7dc;border-radius:11px;background:#fff4f5;color:var(--red-dark);font-weight:800}
+#postImage{font-size:12px;color:var(--muted)}.preview-wrap{padding:10px;border-radius:14px;background:#f7f8fb}
+#feed{display:grid;gap:15px;width:100%}
+.post{padding:18px 19px;margin:0;border-radius:19px;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
+.post:hover{box-shadow:var(--shadow-hover);border-color:#e1e4ec}
+.post-head{gap:11px;margin-bottom:14px}.post .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:linear-gradient(145deg,#ffe8ec,#ffd7df);color:#c92745;font-size:15px;font-weight:900}
+.post-head strong{font-size:14px;font-weight:850;letter-spacing:-.1px}.post-content{font-size:15px;line-height:1.7;color:#303541;margin-bottom:14px;overflow-wrap:anywhere}
+.post-image{width:100%;max-height:760px;object-fit:contain;border-radius:15px;background:#f6f7fa;margin:0 0 13px}
+.post-actions{display:flex;gap:8px;align-items:center;border-top:1px solid #eef0f4;padding-top:11px}
+.post-actions button{flex:1;min-width:0;min-height:42px;padding:9px 7px;border:0;border-radius:11px;background:transparent;color:#747b88;font-size:13px;font-weight:800}
+.post-actions button:hover{background:#f7f8fb;color:var(--red)}.post-actions button.liked{background:#fff0f2;color:var(--red-dark)}
+.comments{margin-top:12px}.comment{border:1px solid #edf0f4;border-radius:13px;background:#f7f8fa;padding:10px 13px}.comment-form input{border:1px solid #e5e8ee;background:#fafbfc}.comment-form button{min-height:40px;font-weight:800}
+#feedStatus{padding:25px 12px;color:var(--muted);font-size:13px}
+#chatPanel{padding:19px;margin-top:20px;border-radius:19px;box-shadow:var(--shadow)}#chatPanel h3{font-size:17px;font-weight:850}
+.chat-search-row input,.chat-compose textarea{border:1px solid #e5e8ee;background:#f8f9fb;border-radius:12px;padding:12px}
+.member-result,.conversation-item{border:1px solid #eceef2;border-radius:13px;padding:12px}.member-result:hover,.conversation-item:hover{background:#fff5f6;border-color:#f3cbd2}
+.chat-window{border:1px solid #e8eaf0;border-radius:16px}.chat-messages{background:#f7f8fb}.bubble{border:1px solid #e9ebf0;border-radius:16px;padding:10px 13px}.bubble.mine{background:linear-gradient(135deg,#f45b70,#d92343);color:#fff}
+.chat-compose{background:#fff}.chat-compose-bottom .primary{min-width:88px}
+.profile-modal{border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 80px rgba(20,25,40,.2)}.profile-card{border:1px solid #f4d9de;background:#fff5f6;border-radius:16px}.profile-form input,.profile-form textarea{border:1px solid #e5e8ee;background:#fafbfc;border-radius:11px}.icon-close{background:#f3f4f7}
+.online-member{border:1px solid #eceef2;border-radius:13px}.online-member:hover{background:#fff5f6}
+.stage-hero{border-radius:22px!important;overflow:hidden}.stage-card{padding:19px;margin:0 0 15px}.stage-section-heading h3,.stage-card h3{font-weight:850;letter-spacing:-.35px}
+#barchalorDeleteMenu,#barchalorDeleteConfirm{backdrop-filter:blur(8px)}
+@media(max-width:1120px){.layout{grid-template-columns:minmax(0,760px);max-width:820px}.left-panel,.right-panel{display:none}}
+@media(max-width:700px){
+ header{min-height:62px;padding:8px 13px;gap:8px}.logo{font-size:24px;gap:7px}.logo:before{width:33px;height:33px;border-radius:11px;font-size:22px}#account{display:none}
+ .header-actions{gap:7px}.qcoin-header-button{padding:8px 9px!important;font-size:11px!important}.qcoin-header-button span{display:none}
+ #quickChatNav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:300;padding:7px max(12px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));gap:4px;border-top:1px solid #e8eaf0;border-bottom:0;box-shadow:0 -5px 22px rgba(20,25,40,.08);justify-content:space-around}
+ #quickChatNav button{flex:1;min-width:0;min-height:49px;padding:5px 3px;display:flex;flex-direction:column;gap:3px;border-radius:11px;font-size:10px}
+ #quickChatNav .quick-nav-icon{font-size:21px;line-height:22px}#quickChatNav .quick-nav-label{font-size:10px;line-height:12px}
+ #quickChatNav .chat-nav-unread{top:0;right:calc(50% - 20px)}
+ #app{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .layout{display:block;width:100%;max-width:none;padding:11px 10px 25px;margin:0}.layout>main{width:100%;padding:0;margin:0}
+ .composer{padding:14px;border-radius:16px;margin-bottom:10px}.composer textarea{min-height:68px;font-size:15px}
+ #feed{gap:10px}.post{padding:14px;border-radius:16px;margin:0}.post .avatar{width:42px;height:42px;flex-basis:42px}.post-head{margin-bottom:11px}.post-content{font-size:15px;line-height:1.65}
+ .post-image{width:100%;max-height:72vh;margin:0 0 11px;border-radius:12px;object-fit:contain}
+ .post-actions{gap:3px;padding-top:9px}.post-actions button{font-size:12px;min-height:40px;padding:7px 3px}
+ #chatPanel{margin-top:13px;padding:14px;border-radius:16px}.chat-messages{height:48vh;min-height:230px;max-height:430px}
+ .profile-modal{width:min(480px,100%);max-height:88vh;padding:15px}.notification-panel{position:fixed;top:65px;right:9px;width:min(370px,calc(100vw - 18px));max-height:72vh}
+ #auth{margin:30px auto;padding:26px 20px;border-radius:21px}#auth h1{font-size:39px}
+ .stage-card{padding:14px;border-radius:16px}
+}
+@media(max-width:380px){.logo{font-size:21px}.logo:before{width:30px;height:30px}.notification-button,.profile-trigger{width:40px;height:40px;min-width:40px}.layout{padding-left:7px;padding-right:7px}.post-actions button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
 </head>
 <body>
 <div id="barchalorSplash" role="status" aria-label="Barchalor is loading">
@@ -1960,184 +2236,6 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   </section>
 </div>
 
-</body></html>
 
-<style>
-/* Notification panel controls: provide a clear way to close the panel on phones and desktop. */
-.notification-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
-#notificationPanel .notification-close{display:inline-flex;align-items:center;justify-content:center;border:1px solid #f1cbd2;background:#fff0f2;color:#bd2942;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
-#notificationPanel .notification-close:hover{background:#ffe2e7}
-@media(max-width:700px){#notificationPanel .notification-panel-head{gap:8px;align-items:center}#notificationPanel .notification-head-actions{gap:7px}#notificationPanel .notification-close{padding:8px 10px;font-size:12px}}
-
-
-/* Barchalor modern full-width social feed. Mobile-first; no feed JS or database changes. */
-#app .layout{width:100%;max-width:860px;margin:0 auto;padding:12px 10px 32px}
-#app .layout>main{width:100%;min-width:0}
-#feed{width:100%;display:grid;gap:12px}
-.composer{
-  border:1px solid #f1e2e5;
-  border-radius:18px;
-  box-shadow:0 2px 10px rgba(40,10,20,.045);
-  padding:15px;
-  margin:0 0 12px;
-}
-.composer textarea{font-size:16px;min-height:58px}
-.post{
-  width:100%;
-  min-width:0;
-  padding:16px;
-  margin:0;
-  border:1px solid #f0e6e8;
-  border-radius:18px;
-  box-shadow:0 2px 10px rgba(40,10,20,.045);
-  overflow:hidden;
-}
-.post-head{align-items:center;margin-bottom:12px}
-.post-head strong{font-size:17px}
-.post-content{font-size:16px;line-height:1.48;margin-bottom:12px}
-.post-image{
-  width:100%;
-  max-width:100%;
-  max-height:78vh;
-  height:auto;
-  object-fit:contain;
-  border-radius:12px;
-  margin:0 0 12px;
-  background:#f4f4f4;
-}
-.qcoin-milestone{margin:0 0 10px}
-.post-actions{
-  display:flex;
-  align-items:center;
-  justify-content:space-around;
-  gap:6px;
-  border-top:1px solid #f0e8ea;
-  padding-top:10px;
-}
-.post-actions button{
-  flex:1 1 0;
-  min-width:0;
-  min-height:42px;
-  padding:9px 7px;
-  border-radius:10px;
-  white-space:normal;
-  font-size:14px;
-}
-.post-actions button.liked{background:#fff0f2}
-.comments{margin-top:10px}
-.comment-form input{font-size:14px}
-@media(max-width:600px){
-  #app .layout{
-    width:100%;
-    max-width:none;
-    padding:8px 0 24px;
-    margin:0;
-  }
-  #app .layout>main{width:100%;padding:0;margin:0}
-  #feed{gap:8px}
-  .composer{
-    width:100%;
-    border-left:0;border-right:0;
-    border-radius:0;
-    box-shadow:none;
-    padding:13px 15px;
-    margin:0 0 8px;
-  }
-  .post{
-    width:100%;
-    border-left:0;border-right:0;
-    border-radius:0;
-    box-shadow:none;
-    padding:13px 15px 12px;
-    margin:0;
-  }
-  .post-head{gap:10px;margin-bottom:12px}
-  .post .avatar{width:46px;height:46px;flex-basis:46px}
-  .post-head strong{font-size:16px}
-  .post-content{font-size:16px;margin-bottom:12px}
-  .post-image{
-    width:calc(100% + 30px);
-    max-width:none;
-    max-height:82vh;
-    margin:0 -15px 12px;
-    border-radius:0;
-    object-fit:contain;
-  }
-  .post-actions{margin-top:2px}
-  .post-actions button{font-size:13px;min-height:40px;padding:8px 4px}
-  .qcoin-milestone{font-size:13px;padding:10px 12px}
-  #feedStatus{padding:14px}
-}
-@media(min-width:601px){
-  #feed{gap:14px}
-  .post-image{max-height:820px}
-}
-
-
-
-/* Compact Barchalor navigation: preserve original button IDs and their existing click handlers. */
-#quickChatNav{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:clamp(8px,2vw,18px);
-}
-#quickChatNav button{
-  position:relative;
-  width:58px;
-  min-width:58px;
-  max-width:84px;
-  height:54px;
-  min-height:54px;
-  flex:1 1 72px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:1px;
-  padding:4px 5px;
-  border-radius:13px;
-  line-height:1;
-  font-size:10px;
-  white-space:nowrap;
-  touch-action:manipulation;
-}
-#quickChatNav .quick-nav-icon{
-  display:block;
-  font-family:Arial,sans-serif;
-  font-size:23px;
-  line-height:25px;
-  font-weight:700;
-  pointer-events:none;
-}
-#quickChatNav .quick-nav-chat{font-size:21px}
-#quickChatNav .quick-nav-label{
-  display:block;
-  font-size:9px;
-  line-height:12px;
-  font-weight:800;
-  pointer-events:none;
-}
-#quickChatNav .chat-nav-unread{
-  position:absolute;
-  top:2px;
-  right:5px;
-  min-width:16px;
-  height:16px;
-  padding:0 4px;
-  border-radius:999px;
-  background:#e51e45;
-  color:#fff;
-  font-size:9px;
-  font-weight:900;
-  line-height:16px;
-  text-align:center;
-  box-shadow:0 1px 3px #0002;
-  pointer-events:none;
-}
-@media(max-width:600px){
-  #quickChatNav{gap:8px;padding:7px 9px}
-  #quickChatNav button{width:58px;min-width:58px;height:52px;min-height:52px;flex:1 1 0}
-}
-
-</style>
+</body>
+</html>
