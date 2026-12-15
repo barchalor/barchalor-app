@@ -870,6 +870,7 @@ function returnToConversationList(){
 
 // Dedicated private-chat page: feed stays separate from conversations.
 function openPrivateChatPage(){
+  try{if(window.history.state?.barchalorView!=='chat')window.history.pushState({barchalorView:'chat'},'',window.location.href)}catch(_){}
   document.body.classList.add('chat-page-open');
   document.getElementById('privateChatNavButton')?.classList.add('active');
   document.getElementById('feedNavButton')?.classList.remove('active');
@@ -1162,7 +1163,7 @@ async function initialise(){
 }
 
 // Q Coin wallet UI. Balances and transfers are read/written only through secure database functions.
-function openQCoinWallet(){ showQCoinAnnouncement(()=>{ $('qcoinModal').classList.add('open'); loadQCoinWallet(); }); }
+function openQCoinWallet(){ showQCoinAnnouncement(()=>{ try{if(window.history.state?.barchalorView!=='qcoin')window.history.pushState({barchalorView:'qcoin'},'',window.location.href)}catch(_){} $('qcoinModal').classList.add('open'); loadQCoinWallet(); }); }
 function closeQCoinWallet(){ $('qcoinModal').classList.remove('open'); }
 $('qcoinOpenButton').addEventListener('click',openQCoinWallet);
 $('qcoinSidebarOpen').addEventListener('click',openQCoinWallet);
@@ -1454,7 +1455,7 @@ function confirmBarchalorDelete(title,description,confirmLabel='Delete'){
 }
 
 async function hideConversationForMe(conversationId){const {error}=await db.from('barchalor_hidden_conversations').insert({conversation_id:conversationId,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not delete conversation: '+error.message);return}if(String(activeConversationId)===String(conversationId))returnToConversationList();await loadConversations()}
-async function openConversation(conversationId,person){activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send 1 Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin));$('chatHeader').append(av,meta,sendCoin);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
+async function openConversation(conversationId,person){try{if(window.history.state?.barchalorView!=='chat-conversation')window.history.pushState({barchalorView:'chat-conversation'},'',window.location.href)}catch(_){}activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send 1 Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin));$('chatHeader').append(av,meta,sendCoin);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
 async function sendQCoinToChatMember(button){
   if(!currentUser||!activeOtherUser||!activeConversationId)return;
   if(button.disabled)return;
@@ -1756,6 +1757,8 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  }
  function showFeed(event){
   if(event){event.preventDefault();event.stopPropagation();}
+  const standbyAudio=document.getElementById('stageStandbyVideo');if(standbyAudio){standbyAudio.pause();standbyAudio.muted=true;}
+  const standbySound=document.getElementById('stageStandbySoundButton');if(standbySound){standbySound.hidden=true;standbySound.textContent='🔊 Enable sound';}
   try{window.history.replaceState({...(window.history.state||{}),barchalorView:'home'},'',window.location.href)}catch(_){}
   const stage=el('stagePage');if(stage){stage.hidden=true;stage.style.setProperty('display','none','important');}
   const composer=document.querySelector('.composer');if(composer)composer.hidden=false;
@@ -1953,7 +1956,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
     const status=el('stagePerformanceStatus');
     if(status)status.textContent='The saved standby video could not be played. Christmas standby is showing instead.';
    };
-   video.oncanplay=()=>{if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer'){hideStageStandby();return}video.hidden=false;animation.hidden=true;if(shade)shade.hidden=false;if(sound)sound.hidden=stageStandbyAudioEnabled;};
+   video.oncanplay=()=>{if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer'){hideStageStandby();return}video.hidden=false;animation.hidden=true;if(shade)shade.hidden=false;if(sound){sound.hidden=false;sound.textContent=stageStandbyAudioEnabled?'🔇 Disable sound':'🔊 Enable sound';}};
    video.src=stageStandbyMediaUrl;
    video.hidden=false;
    animation.hidden=true;
@@ -2008,7 +2011,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   }finally{button.disabled=false}
  }
  el('stagePerformanceVideo')?.addEventListener('contextmenu',e=>{if(e.target?.id==='stageStandbyVideo'){e.preventDefault();e.stopPropagation()}});
- el('stageStandbySoundButton')?.addEventListener('click',async()=>{const v=el('stageStandbyVideo'),b=el('stageStandbySoundButton');if(!v||stageLiveConfirmed)return;try{v.muted=false;v.volume=1;await v.play();stageStandbyAudioEnabled=true;if(b)b.hidden=true;}catch(err){v.muted=true;if(b){b.hidden=false;b.textContent='Tap to enable video sound';}console.warn('Standby audio could not be enabled:',err.message)}});
+ el('stageStandbySoundButton')?.addEventListener('click',async()=>{const v=el('stageStandbyVideo'),b=el('stageStandbySoundButton');if(!v||stageLiveConfirmed)return;if(stageStandbyAudioEnabled){stageStandbyAudioEnabled=false;v.muted=true;if(b){b.hidden=false;b.textContent='🔊 Enable sound';}return;}try{v.muted=false;v.volume=1;await v.play();stageStandbyAudioEnabled=true;if(b){b.hidden=false;b.textContent='🔇 Disable sound';}}catch(err){v.muted=true;if(b){b.hidden=false;b.textContent='🔊 Tap to enable sound';}console.warn('Standby audio could not be enabled:',err.message)}});
  el('stagePerformanceVideo')?.addEventListener('click',async e=>{if(e.target?.id!=='stageStandbySoundButton')return;const v=el('stageStandbyVideo');try{v.muted=false;v.volume=1;await v.play();stageStandbyAudioEnabled=true;e.target.hidden=true}catch(err){console.warn('Standby audio:',err.message)}});
  el('stageStandbyUploadButton')?.addEventListener('click',uploadStageStandbyVideo);
  el('stageStandbyClearButton')?.addEventListener('click',async()=>{if(!stageIsAdmin)return;const status=el('stageStandbyAdminStatus');try{const {error}=await db.from('barchalor_stage_settings').upsert({id:1,standby_video_url:null,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;status.textContent='Christmas animation is now the standby screen.';await loadStageStandby()}catch(err){status.textContent='Could not change standby screen: '+err.message}});
@@ -2083,14 +2086,18 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  el('stageMarkLive')?.addEventListener('click',()=>setEventStatus('live'));el('stageCompleteEvent')?.addEventListener('click',()=>setEventStatus('completed'));
 
   window.addEventListener('barchalor:stage-open',showStage);
-  // Android/browser Back: leave the current in-app section before allowing exit.
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){const v=el('stageStandbyVideo');if(v){v.pause();v.muted=true;}}});
+  // Android/browser Back follows the app's hierarchy: Stage -> Feed;
+  // open conversation -> conversation list -> Feed; Q Coin -> prior page.
   window.addEventListener('popstate',()=>{
    const profile=el('profileModal'),qcoin=el('qcoinModal');
-   if(profile&&!profile.hidden){el('closeProfile')?.click();return}
-   if(qcoin&&!qcoin.hidden){el('closeQCoinModal')?.click();return}
-   if(document.body.classList.contains('chat-conversation-open')){returnToConversationList();pushBarchalorNavState('chat');return}
-   if(document.body.classList.contains('chat-page-open')){closePrivateChatPage();return}
-   if(el('stagePage')&&!el('stagePage').hidden){showFeed();return}
+   if(profile&&!profile.hidden){el('closeProfile')?.click();return;}
+   if(qcoin&&qcoin.classList.contains('open')){closeQCoinWallet();return;}
+   if(document.body.classList.contains('chat-conversation-open')){returnToConversationList();return;}
+   if(document.body.classList.contains('chat-page-open')){closePrivateChatPage();return;}
+   if(el('stagePage')&&!el('stagePage').hidden){showFeed();return;}
+   // Keep one home checkpoint so the next Back press can exit the app.
+   try{if(!window.history.state?.barchalorHomeCheckpoint)window.history.pushState({barchalorHomeCheckpoint:true,barchalorView:'home'},'',window.location.href);}catch(_){}
   });
   // Capture chat navigation before its existing click handlers change page state.
   document.addEventListener('click',e=>{
