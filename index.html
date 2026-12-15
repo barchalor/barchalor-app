@@ -744,7 +744,7 @@ button:disabled{filter:saturate(.65)}
       <div class="stage-menu-wrap"><button id="stageMoreMenuButton" type="button" aria-label="Stage menu" aria-expanded="false">⋮</button><div id="stageMoreMenu" class="stage-more-menu" hidden><button type="button" data-stage-menu="apply">Apply to Perform</button><button type="button" data-stage-menu="featured">Featured Artist</button></div></div>
     </div>
     <div id="stageProductionPanel" class="stage-performance-panel" hidden>
-      <div id="stagePerformanceVideo" class="stage-performance-video"><div class="stage-standby" id="stageStandby"><div class="stage-standby-content"><div class="stage-standby-star">❄️ ✨ 🎄</div><h3>Barchalor Christmas Stage</h3><p>Our next artist will be with you shortly.</p><div style="font-size:30px;letter-spacing:12px;margin-top:18px">❄️ 🎁 ⭐</div></div></div><video id="stageStandbyVideo" class="stage-standby-video" playsinline webkit-playsinline muted autoplay loop preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" tabindex="-1" aria-label="Barchalor Stage standby video" hidden></video><div class="stage-standby-video-shade" id="stageStandbyVideoShade" hidden></div></div>
+      <div id="stagePerformanceVideo" class="stage-performance-video"><div class="stage-standby" id="stageStandby"><div class="stage-standby-content"><div class="stage-standby-star">❄️ ✨ 🎄</div><h3>Barchalor Christmas Stage</h3><p>Our next artist will be with you shortly.</p><div style="font-size:30px;letter-spacing:12px;margin-top:18px">❄️ 🎁 ⭐</div></div></div><video id="stageStandbyVideo" class="stage-standby-video" playsinline webkit-playsinline muted autoplay loop preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" tabindex="-1" aria-label="Barchalor Stage standby video" hidden></video><div class="stage-standby-video-shade" id="stageStandbyVideoShade" hidden></div><button type="button" id="stageStandbySoundButton" class="stage-standby-sound" hidden aria-label="Enable standby video sound">🔊 Enable sound</button></div>
       <div class="stage-performance-controls"><div id="stageProductionStatus" class="chat-status" role="status" aria-live="polite">Not connected.</div><div id="stagePerformerCountdown" class="stage-countdown" hidden>Time remaining: <strong id="stageCountdownValue">15:00</strong></div>
         <button id="stageGiftQCoinButton" class="secondary qcoin-gift-button" type="button" disabled title="Secure Stage gifting is not connected yet">🎁 Gift 1 Q Coin</button>
         <button id="stageProductionLeaveViewer" class="secondary" type="button" hidden>Leave live video</button>
@@ -1713,14 +1713,23 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
 .stage-card{background:#fff;border:1px solid #eee4e6;border-radius:17px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #2510150b}.stage-card h3{margin:0 0 6px}.stage-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.stage-section-heading p{margin:0}.stage-lineup,.stage-hall{display:grid;gap:9px;margin-top:13px}.stage-lineup-row,.stage-hall-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #f0e6e8;border-radius:13px;background:#fffafb}.stage-time{font-weight:850;color:#bd2942;min-width:112px;font-size:13px}.stage-artist-copy{flex:1;min-width:0}.stage-artist-copy strong{display:block}.stage-artist-copy span{font-size:12px;color:#777}.stage-status{font-size:11px;font-weight:800;color:#a45a22;background:#fff4e5;border-radius:20px;padding:5px 8px}.stage-featured{margin-top:12px}.stage-featured-card{display:flex;align-items:center;gap:14px;padding:13px;background:linear-gradient(120deg,#fff8e4,#fff);border:1px solid #f1d58c;border-radius:14px}.stage-gold-crown{font-size:30px}.stage-hall-row .stage-gold-crown{font-size:22px}.stage-form{display:grid;gap:12px;margin-top:14px}.stage-form label{display:grid;gap:5px;font-weight:700;font-size:13px}.stage-form input,.stage-form select,.stage-form textarea{width:100%;padding:12px;border:1px solid #e8dfe1;border-radius:10px;background:#fff;font:inherit}.stage-form .stage-consent{display:flex;align-items:flex-start;gap:8px;font-weight:500}.stage-form .stage-consent input{width:auto;margin-top:3px}.stage-form button{min-height:46px}.stage-note{padding:13px;background:#fff5e8;border:1px solid #f3dfbd;color:#76521c;border-radius:12px;font-size:13px;line-height:1.5;margin:14px 0}.stage-empty{padding:14px;color:#777;background:#faf8f8;border-radius:12px;font-size:13px}.stage-row-actions{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}.stage-row-actions button{font-size:12px;padding:8px 10px;min-height:34px}.stage-row-actions .stage-disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:600px){#quickChatNav{display:flex;overflow-x:auto;gap:7px}#quickChatNav button{flex:0 0 auto}#stagePage{padding:0 9px;margin-top:12px}.stage-hero{padding:21px 16px}.stage-hero h2{font-size:25px}.stage-card{padding:14px}.stage-lineup-row{align-items:flex-start;flex-wrap:wrap}.stage-time{min-width:100px}.stage-status{margin-left:auto}}
 </style>
+<style id="barchalor-stage-standby-audio-css">
+#stagePerformanceVideo{position:relative}
+.stage-standby-sound{position:absolute;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);border:1px solid #ffffff80;border-radius:999px;padding:10px 16px;background:#a91f3add;color:#fff;font-weight:800;box-shadow:0 4px 18px #0005;white-space:nowrap}
+.stage-standby-sound[hidden]{display:none!important}
+</style>
 
 <style id="barchalor-stage-admin-css">.stage-admin-box{border-top:1px solid #eee4e6;margin-top:18px;padding-top:15px}.stage-admin-box h4{margin:0 0 10px}.stage-admin-list{display:grid;gap:9px;margin-top:10px}.stage-admin-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:11px;border:1px solid #eee4e6;border-radius:12px;background:#fffafb}.stage-admin-row small{display:block;color:#777;margin-top:3px}.stage-admin-inline{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:10px 0}.stage-admin-inline label,.stage-admin-field{display:grid;gap:5px;flex:1;min-width:130px;font-size:13px;font-weight:700}.stage-admin-inline input,.stage-admin-inline select,.stage-admin-field select{width:100%;padding:11px;border:1px solid #e8dfe1;border-radius:9px;background:#fff;min-height:42px}.stage-admin-row button{min-height:36px;padding:7px 11px}.stage-admin-danger{background:#fff0f2!important;color:#b51f3a!important;border:1px solid #efc6ce!important}@media(max-width:600px){.stage-admin-inline{align-items:stretch}.stage-admin-inline>*{width:100%}.stage-admin-row{align-items:flex-start}}</style>
 
 <script id="barchalor-stage-v1-js">
 (function(){
  const el=id=>document.getElementById(id); let stageEvents=[];
+ function pushBarchalorNavState(view){
+  try{if(window.history&&window.history.state?.barchalorView!==view)window.history.pushState({...(window.history.state||{}),barchalorView:view},'',window.location.href)}catch(err){console.warn('Barchalor navigation history:',err)}
+ }
  function showStage(event){
   if(event){event.preventDefault();event.stopPropagation();}
+  pushBarchalorNavState('stage');
   const stage=el('stagePage');
   const feed=el('feed');
   const feedStatus=el('feedStatus');
@@ -1747,6 +1756,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  }
  function showFeed(event){
   if(event){event.preventDefault();event.stopPropagation();}
+  try{window.history.replaceState({...(window.history.state||{}),barchalorView:'home'},'',window.location.href)}catch(_){}
   const stage=el('stagePage');if(stage){stage.hidden=true;stage.style.setProperty('display','none','important');}
   const composer=document.querySelector('.composer');if(composer)composer.hidden=false;
   const feed=el('feed');if(feed)feed.hidden=false;
@@ -1815,6 +1825,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
    if(controlError){let message=controlError.message||'Could not activate the performance.';try{const c=controlError.context;if(c?.json){const j=await c.json();message=j.error||j.message||message}}catch(_){}throw new Error(message)}
    if(!control?.success)throw new Error(control?.error||'The server did not activate the performance.');
    performanceActivated=true;
+   stageLiveConfirmed=true;hideStageStandby();
    prodStatus('🔴 You are LIVE! Your camera and microphone are broadcasting.');
    startStageCountdown(slotId,new Date().toISOString(),token.duration_minutes||15);monitorStageSession(slotId);el('stagePerformanceStatus').textContent='🔴 Artist is performing live now';
    await loadStage();
@@ -1827,7 +1838,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
    const {data,error}=await db.functions.invoke('barchalor-stage-live-control',{body:{action:'end',slot_id:slotId}});
    if(error){let message=error.message||'Could not end the performance.';try{const c=error.context;if(c?.json){const j=await c.json();message=j.error||j.message||message}}catch(_){}throw new Error(message)}
    if(!data?.success)throw new Error(data?.error||'The server did not confirm that the performance ended.');
-   await leaveProductionRtc();stopStageCountdown();el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';prodStatus('Performance ended successfully.');await loadStage();
+   await leaveProductionRtc();stageLiveConfirmed=false;stopStageCountdown();el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';prodStatus('Performance ended successfully.');await loadStage();
   }catch(err){prodStatus('Could not end the performance: '+(err?.message||String(err)));}
   finally{button.disabled=false;}
  }
@@ -1871,11 +1882,13 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  let stageCountdownInterval=null,stageLivePollInterval=null,stageCountdownSlot=null;
  function stopStageCountdown(){if(stageCountdownInterval)clearInterval(stageCountdownInterval);stageCountdownInterval=null;stageCountdownSlot=null;el('stagePerformerCountdown').hidden=true}
  function startStageCountdown(slotId,startedAt,duration){stopStageCountdown();stageCountdownSlot=slotId;const end= new Date(startedAt).getTime()+Number(duration||15)*60000;const tick=async()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));el('stageCountdownValue').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');el('stagePerformerCountdown').hidden=false;if(left<=0){stopStageCountdown();if(stageProdRole==='host'&&stageProdSlotId===slotId){const b={disabled:false};await endProductionBroadcast(slotId,b)}}};tick();stageCountdownInterval=setInterval(tick,1000)}
- function monitorStageSession(slotId){if(stageLivePollInterval)clearInterval(stageLivePollInterval);stageLivePollInterval=setInterval(async()=>{try{const {data:sess,error}=await db.from('barchalor_stage_live_sessions').select('status').eq('slot_id',slotId).maybeSingle();if(error)throw error;if(!sess||sess.status!=='live'){await leaveProductionRtc();stopStageCountdown();prodStatus('This performance has ended.');el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';await loadStage()}}catch(err){console.warn('Stage session status check:',err.message)}},3000)}
+ function monitorStageSession(slotId){if(stageLivePollInterval)clearInterval(stageLivePollInterval);stageLivePollInterval=setInterval(async()=>{try{const {data:sess,error}=await db.from('barchalor_stage_live_sessions').select('status').eq('slot_id',slotId).maybeSingle();if(error)throw error;if(sess&&['ended','cancelled'].includes(sess.status)){stageLiveConfirmed=false;await leaveProductionRtc();stopStageCountdown();prodStatus('This performance has ended.');el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';await loadStage()}}catch(err){console.warn('Stage session status check:',err.message)}},3000)}
  async function stopLiveAsAdmin(slotId,button){if(!(stageIsAdmin||stageIsOwner))return;button.disabled=true;try{await endProductionBroadcast(slotId,button);if(stageProdSlotId!==slotId)await leaveProductionRtc()}finally{button.disabled=false}}
  el('stageAdminStopPerformance')?.addEventListener('click',()=>{if(stageProdSlotId)stopLiveAsAdmin(stageProdSlotId,el('stageAdminStopPerformance'))});
  let stageStandbyMediaUrl=null;
- function ensureStageStandbyMarkup(){const box=el('stagePerformanceVideo');if(box&&!el('stageStandby'))box.innerHTML='<div class="stage-standby" id="stageStandby"><div class="stage-standby-content"><div class="stage-standby-star">❄️ ✨ 🎄</div><h3>Barchalor Christmas Stage</h3><p>Our next artist will be with you shortly.</p><div style="font-size:30px;letter-spacing:12px;margin-top:18px">❄️ 🎁 ⭐</div></div></div><video id="stageStandbyVideo" class="stage-standby-video" playsinline webkit-playsinline muted autoplay loop preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" tabindex="-1" aria-label="Barchalor Stage standby video" hidden></video><div class="stage-standby-video-shade" id="stageStandbyVideoShade" hidden></div>';return box}
+ let stageLiveConfirmed=false;
+ let stageStandbyAudioEnabled=false;
+ function ensureStageStandbyMarkup(){const box=el('stagePerformanceVideo');if(box&&!el('stageStandby'))box.innerHTML='<div class="stage-standby" id="stageStandby"><div class="stage-standby-content"><div class="stage-standby-star">❄️ ✨ 🎄</div><h3>Barchalor Christmas Stage</h3><p>Our next artist will be with you shortly.</p><div style="font-size:30px;letter-spacing:12px;margin-top:18px">❄️ 🎁 ⭐</div></div></div><video id="stageStandbyVideo" class="stage-standby-video" playsinline webkit-playsinline muted autoplay loop preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" tabindex="-1" aria-label="Barchalor Stage standby video" hidden></video><div class="stage-standby-video-shade" id="stageStandbyVideoShade" hidden></div><button type="button" id="stageStandbySoundButton" class="stage-standby-sound" hidden aria-label="Enable standby video sound">🔊 Enable sound</button>';return box}
  function lockStageStandbyVideo(video){
   if(!video)return;
   video.controls=false;
@@ -1885,8 +1898,8 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   video.setAttribute('disableremoteplayback','');
   video.setAttribute('playsinline','');
   video.setAttribute('webkit-playsinline','');
-  video.setAttribute('muted','');
-  video.muted=true;
+  video.removeAttribute('controls');
+  video.muted=!stageStandbyAudioEnabled;
   video.loop=true;
   video.autoplay=true;
   video.preload='auto';
@@ -1902,16 +1915,27 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
    video.addEventListener('ended',()=>{if(!video.hidden){video.currentTime=0;video.play().catch(()=>{})}});
   }
  }
+ function hideStageStandby(){
+  const video=el('stageStandbyVideo'),shade=el('stageStandbyVideoShade'),animation=el('stageStandby'),sound=el('stageStandbySoundButton');
+  if(video){video.pause();video.hidden=true}
+  if(shade)shade.hidden=true;
+  if(animation)animation.hidden=true;
+  if(sound)sound.hidden=true;
+ }
  function showChristmasStandby(){
+  if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer')return;
   ensureStageStandbyMarkup();
-  const video=el('stageStandbyVideo'),shade=el('stageStandbyVideoShade'),animation=el('stageStandby');
+  const video=el('stageStandbyVideo'),shade=el('stageStandbyVideoShade'),animation=el('stageStandby'),sound=el('stageStandbySoundButton');
   if(video){video.pause();video.removeAttribute('src');video.load();video.hidden=true}
   if(shade)shade.hidden=true;
+  if(sound)sound.hidden=true;
   if(animation)animation.hidden=false;
  }
  async function loadStageStandby(){
+  // Never let a standby refresh replace an active Agora performance.
+  if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer')return;
   ensureStageStandbyMarkup();
-  const video=el('stageStandbyVideo'),animation=el('stageStandby'),shade=el('stageStandbyVideoShade');
+  const video=el('stageStandbyVideo'),animation=el('stageStandby'),shade=el('stageStandbyVideoShade'),sound=el('stageStandbySoundButton');
   if(!video||!animation)return;
   lockStageStandbyVideo(video);
   try{
@@ -1922,26 +1946,28 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
    if(!stageStandbyMediaUrl){showChristmasStandby();return}
    video.onerror=()=>{
     console.warn('Saved Stage standby video could not be played.');
+    if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer'){hideStageStandby();return}
     video.hidden=true;
     if(shade)shade.hidden=true;
     animation.hidden=false;
     const status=el('stagePerformanceStatus');
     if(status)status.textContent='The saved standby video could not be played. Christmas standby is showing instead.';
    };
-   video.oncanplay=()=>{video.hidden=false;animation.hidden=true;if(shade)shade.hidden=false;};
+   video.oncanplay=()=>{if(stageLiveConfirmed||stageProdRole==='host'||stageProdRole==='viewer'){hideStageStandby();return}video.hidden=false;animation.hidden=true;if(shade)shade.hidden=false;if(sound)sound.hidden=stageStandbyAudioEnabled;};
    video.src=stageStandbyMediaUrl;
    video.hidden=false;
    animation.hidden=true;
    if(shade)shade.hidden=false;
+   video.muted=!stageStandbyAudioEnabled;
    video.load();
    const playResult=video.play();
    if(playResult?.catch){
     playResult.catch(()=>{
      // Keep the video non-interactive. Retry muted playback when the page
      // receives a user gesture; never expose native playback controls.
-     const retry=()=>{if(!video.hidden)video.play().catch(()=>{});};
+     const retry=()=>{if(!video.hidden){video.muted=!stageStandbyAudioEnabled;video.play().catch(()=>{});}};
      document.addEventListener('touchstart',retry,{once:true,passive:true});
-     document.addEventListener('click',retry,{once:true});
+     document.addEventListener('click',retry,{once:true});if(sound){sound.hidden=false;sound.textContent='🔊 Tap to enable sound';}
     });
    }
   }catch(err){
@@ -1982,13 +2008,20 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   }finally{button.disabled=false}
  }
  el('stagePerformanceVideo')?.addEventListener('contextmenu',e=>{if(e.target?.id==='stageStandbyVideo'){e.preventDefault();e.stopPropagation()}});
+ el('stageStandbySoundButton')?.addEventListener('click',async()=>{const v=el('stageStandbyVideo'),b=el('stageStandbySoundButton');if(!v||stageLiveConfirmed)return;try{v.muted=false;v.volume=1;await v.play();stageStandbyAudioEnabled=true;if(b)b.hidden=true;}catch(err){v.muted=true;if(b){b.hidden=false;b.textContent='Tap to enable video sound';}console.warn('Standby audio could not be enabled:',err.message)}});
+ el('stagePerformanceVideo')?.addEventListener('click',async e=>{if(e.target?.id!=='stageStandbySoundButton')return;const v=el('stageStandbyVideo');try{v.muted=false;v.volume=1;await v.play();stageStandbyAudioEnabled=true;e.target.hidden=true}catch(err){console.warn('Standby audio:',err.message)}});
  el('stageStandbyUploadButton')?.addEventListener('click',uploadStageStandbyVideo);
  el('stageStandbyClearButton')?.addEventListener('click',async()=>{if(!stageIsAdmin)return;const status=el('stageStandbyAdminStatus');try{const {error}=await db.from('barchalor_stage_settings').upsert({id:1,standby_video_url:null,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;status.textContent='Christmas animation is now the standby screen.';await loadStageStandby()}catch(err){status.textContent='Could not change standby screen: '+err.message}});
- async function loadStage(){if(!db||!currentUser)return;el('stageEventStatus').textContent='Loading Stage schedule…';await loadStageStandby();try{
+ async function loadStage(){if(!db||!currentUser)return;el('stageEventStatus').textContent='Loading Stage schedule…';try{
   const {data:ownApps,error:ownAppError}=await db.from('barchalor_stage_applications').select('id,status,live_authorized').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1);if(ownAppError)throw ownAppError;const myStageApp=ownApps?.[0];const goLive=el('stageGoLiveButton');const goLiveHelp=el('stageGoLiveHelp');const canGoLive=myStageApp?.status==='approved'&&myStageApp?.live_authorized===true;if(goLive)goLive.hidden=!canGoLive;if(goLiveHelp)goLiveHelp.hidden=!!canGoLive||myStageApp?.status==='rejected';
   const {data:liveEvents,error:liveEventError}=await db.from('barchalor_stage_events').select('id,title,starts_at,status').eq('status','live').order('starts_at',{ascending:false}).limit(1);if(liveEventError)throw liveEventError;let events=liveEvents||[];if(!events.length){const {data:upcoming,error}=await db.from('barchalor_stage_events').select('id,title,starts_at,status').in('status',['announced','scheduled']).gte('starts_at',new Date(Date.now()-86400000).toISOString()).order('starts_at',{ascending:true}).limit(5);if(error)throw error;events=upcoming||[]}stageEvents=events;
-  if(!stageEvents.length){el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';showProdPanel();showChristmasStandby();el('stageEventStatus').textContent='No upcoming Stage event has been announced yet.';await loadStageStandby();empty(el('stageLineup'),'Barchalor will publish the next Stage lineup here.');}
-  else{const event=stageEvents[0];el('stageEventStatus').textContent=(event.title||'Barchalor Stage')+' · '+new Date(event.starts_at).toLocaleString('en-NG',{dateStyle:'full',timeStyle:'short',timeZone:'Africa/Lagos'});const {data:slots,error:se}=await db.from('barchalor_stage_slots').select('id,artist_id,starts_at,duration_minutes,status,profiles:artist_id(display_name,username,avatar_url)').eq('event_id',event.id).order('starts_at',{ascending:true});if(se)throw se;const liveSlot=slots.find(x=>x.status==='live');if(liveSlot&&goLive)goLive.hidden=true;if(liveSlot){el('stagePerformanceStatus').textContent='🔴 Artist is performing live now';showProdPanel();if(currentUser.id===liveSlot.artist_id){const {data:sess}=await db.from('barchalor_stage_live_sessions').select('started_at').eq('slot_id',liveSlot.id).eq('status','live').maybeSingle();if(sess?.started_at)startStageCountdown(liveSlot.id,sess.started_at,liveSlot.duration_minutes)}else if(!stageProdClient){const autoWatch={disabled:false};watchProductionLive(liveSlot.id,autoWatch)} }else{el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';showProdPanel();if(stageProdRole!=='host'&&stageProdRole!=='viewer')await loadStageStandby()}el('stageLineup').innerHTML='';if(!slots?.length)empty(el('stageLineup'),'The artist lineup has not been published yet.');else {const {data:myReminders,error:remErr}=await db.from('barchalor_stage_reminders').select('slot_id').eq('user_id',currentUser.id);if(remErr)throw remErr;const reminderSet=new Set((myReminders||[]).map(x=>x.slot_id));slots.forEach(slot=>{const row=document.createElement('div');row.className='stage-lineup-row';const time=document.createElement('div');time.className='stage-time';time.textContent=formatSlot(slot.starts_at);const copy=document.createElement('div');copy.className='stage-artist-copy';const name=document.createElement('strong');name.textContent=slot.profiles?.display_name||slot.profiles?.username||'Selected artist';const detail=document.createElement('span');detail.textContent=(slot.duration_minutes||15)+' minute performance';copy.append(name,detail);const status=document.createElement('span');status.className='stage-status';status.textContent=slot.status==='live'?'LIVE':slot.status==='cancelled'?'Cancelled':'Upcoming';const actions=document.createElement('div');actions.className='stage-row-actions';const remind=document.createElement('button');remind.className='secondary';remind.type='button';remind.textContent=reminderSet.has(slot.id)?'✓ Reminder set':'🔔 Remind Me';remind.disabled=slot.status==='cancelled'||slot.status==='completed';remind.onclick=async()=>{remind.disabled=true;try{if(reminderSet.has(slot.id)){const {error}=await db.from('barchalor_stage_reminders').delete().eq('slot_id',slot.id).eq('user_id',currentUser.id);if(error)throw error;reminderSet.delete(slot.id);remind.textContent='🔔 Remind Me'}else{const {error}=await db.from('barchalor_stage_reminders').insert({slot_id:slot.id,user_id:currentUser.id});if(error)throw error;reminderSet.add(slot.id);remind.textContent='✓ Reminder set'} }catch(err){alert('Could not update reminder: '+err.message)}finally{remind.disabled=false}};actions.append(remind);
+  if(!stageEvents.length){
+   const {data:activeSlots,error:activeError}=await db.from('barchalor_stage_slots').select('id,artist_id,starts_at,duration_minutes,status,event_id,profiles:artist_id(display_name,username,avatar_url)').eq('status','live').order('starts_at',{ascending:false}).limit(1);
+   if(activeError)throw activeError;
+   if(activeSlots?.length){stageLiveConfirmed=true;hideStageStandby();const active=activeSlots[0];el('stagePerformanceStatus').textContent='🔴 Artist is performing live now';showProdPanel();if(currentUser.id===active.artist_id){const {data:sess}=await db.from('barchalor_stage_live_sessions').select('started_at').eq('slot_id',active.id).eq('status','live').maybeSingle();if(sess?.started_at)startStageCountdown(active.id,sess.started_at,active.duration_minutes)}else if(!stageProdClient){watchProductionLive(active.id,{disabled:false})}empty(el('stageLineup'),'A live performance is in progress.');}
+   else{stageLiveConfirmed=false;el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';showProdPanel();el('stageEventStatus').textContent='No upcoming Stage event has been announced yet.';empty(el('stageLineup'),'Barchalor will publish the next Stage lineup here.');await loadStageStandby();}
+  }
+  else{const event=stageEvents[0];el('stageEventStatus').textContent=(event.title||'Barchalor Stage')+' · '+new Date(event.starts_at).toLocaleString('en-NG',{dateStyle:'full',timeStyle:'short',timeZone:'Africa/Lagos'});const {data:slots,error:se}=await db.from('barchalor_stage_slots').select('id,artist_id,starts_at,duration_minutes,status,profiles:artist_id(display_name,username,avatar_url)').eq('event_id',event.id).order('starts_at',{ascending:true});if(se)throw se;const liveSlot=slots.find(x=>x.status==='live');if(liveSlot&&goLive)goLive.hidden=true;if(liveSlot){stageLiveConfirmed=true;hideStageStandby();el('stagePerformanceStatus').textContent='🔴 Artist is performing live now';showProdPanel();if(currentUser.id===liveSlot.artist_id){const {data:sess}=await db.from('barchalor_stage_live_sessions').select('started_at').eq('slot_id',liveSlot.id).eq('status','live').maybeSingle();if(sess?.started_at)startStageCountdown(liveSlot.id,sess.started_at,liveSlot.duration_minutes)}else if(!stageProdClient){const autoWatch={disabled:false};watchProductionLive(liveSlot.id,autoWatch)} }else{stageLiveConfirmed=false;el('stagePerformanceStatus').textContent='No artist is performing right now. Enjoy the Barchalor Christmas standby!';showProdPanel();if(stageProdRole!=='host'&&stageProdRole!=='viewer')await loadStageStandby()}el('stageLineup').innerHTML='';if(!slots?.length)empty(el('stageLineup'),'The artist lineup has not been published yet.');else {const {data:myReminders,error:remErr}=await db.from('barchalor_stage_reminders').select('slot_id').eq('user_id',currentUser.id);if(remErr)throw remErr;const reminderSet=new Set((myReminders||[]).map(x=>x.slot_id));slots.forEach(slot=>{const row=document.createElement('div');row.className='stage-lineup-row';const time=document.createElement('div');time.className='stage-time';time.textContent=formatSlot(slot.starts_at);const copy=document.createElement('div');copy.className='stage-artist-copy';const name=document.createElement('strong');name.textContent=slot.profiles?.display_name||slot.profiles?.username||'Selected artist';const detail=document.createElement('span');detail.textContent=(slot.duration_minutes||15)+' minute performance';copy.append(name,detail);const status=document.createElement('span');status.className='stage-status';status.textContent=slot.status==='live'?'LIVE':slot.status==='cancelled'?'Cancelled':'Upcoming';const actions=document.createElement('div');actions.className='stage-row-actions';const remind=document.createElement('button');remind.className='secondary';remind.type='button';remind.textContent=reminderSet.has(slot.id)?'✓ Reminder set':'🔔 Remind Me';remind.disabled=slot.status==='cancelled'||slot.status==='completed';remind.onclick=async()=>{remind.disabled=true;try{if(reminderSet.has(slot.id)){const {error}=await db.from('barchalor_stage_reminders').delete().eq('slot_id',slot.id).eq('user_id',currentUser.id);if(error)throw error;reminderSet.delete(slot.id);remind.textContent='🔔 Remind Me'}else{const {error}=await db.from('barchalor_stage_reminders').insert({slot_id:slot.id,user_id:currentUser.id});if(error)throw error;reminderSet.add(slot.id);remind.textContent='✓ Reminder set'} }catch(err){alert('Could not update reminder: '+err.message)}finally{remind.disabled=false}};actions.append(remind);
    if(currentUser.id===slot.artist_id && ['upcoming','live'].includes(slot.status) && (slot.status==='live'||canGoLive)){
     const liveButton=document.createElement('button');liveButton.type='button';liveButton.className=slot.status==='live'?'secondary stage-admin-danger':'primary';
     if(slot.status==='live'){liveButton.textContent='End Performance';liveButton.onclick=()=>endProductionBroadcast(slot.id,liveButton)}
@@ -2050,6 +2083,20 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  el('stageMarkLive')?.addEventListener('click',()=>setEventStatus('live'));el('stageCompleteEvent')?.addEventListener('click',()=>setEventStatus('completed'));
 
   window.addEventListener('barchalor:stage-open',showStage);
+  // Android/browser Back: leave the current in-app section before allowing exit.
+  window.addEventListener('popstate',()=>{
+   const profile=el('profileModal'),qcoin=el('qcoinModal');
+   if(profile&&!profile.hidden){el('closeProfile')?.click();return}
+   if(qcoin&&!qcoin.hidden){el('closeQCoinModal')?.click();return}
+   if(document.body.classList.contains('chat-conversation-open')){returnToConversationList();pushBarchalorNavState('chat');return}
+   if(document.body.classList.contains('chat-page-open')){closePrivateChatPage();return}
+   if(el('stagePage')&&!el('stagePage').hidden){showFeed();return}
+  });
+  // Capture chat navigation before its existing click handlers change page state.
+  document.addEventListener('click',e=>{
+   const target=e.target?.closest?.('#privateChatNavButton,#headerMessengerButton');
+   if(target&&!document.body.classList.contains('chat-page-open'))pushBarchalorNavState('chat');
+  },true);
 })();
 </script>
 
