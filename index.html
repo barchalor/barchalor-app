@@ -618,6 +618,9 @@ header .logo::after{content:"✦ ❄ ✦";position:absolute;left:calc(100% + 8px
 @media(prefers-reduced-motion:reduce){header .logo::after{animation:none}}
 
 #app #stageApplicationCard[hidden]{display:none!important}
+
+/* Friend requests and My Community */
+.chat-main-tabs{display:flex;gap:9px;margin:12px 0 14px}.chat-main-tab{flex:1;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;color:var(--text);font-weight:750}.chat-main-tab.active{background:#ffe9ed;border-color:#ef9eaa;color:#a82c45}.community-section{margin:14px 0 20px}.community-section h4{margin:0 0 9px}.community-list{display:grid;gap:9px;margin-top:9px}.community-person,.member-result{display:flex;align-items:center;gap:10px}.community-person{padding:10px;border:1px solid var(--line);border-radius:13px;background:#fff}.community-person .member-meta,.member-result .member-meta{min-width:0;flex:1}.community-person .primary,.community-person .secondary,.friend-action{white-space:nowrap;padding:8px 11px;font-size:12px}.friend-action{border:1px solid #f0cbd2;border-radius:10px;background:#fff2f4;color:#a52b43;font-weight:750}.friend-lock-card{padding:20px 14px;margin:12px;background:#fff7f8;border:1px solid #f2d9df;border-radius:15px;text-align:center}.friend-lock-card p{margin:7px 0 13px;color:var(--muted)}.friend-lock-card button{min-width:190px}#chatForm[hidden]{display:none!important}.chat-page-open #chatPanel:has(#chatWindow:not([hidden])) #chatDirectoryPanel,.chat-page-open #chatPanel:has(#chatWindow:not([hidden])) #myCommunityPanel,.chat-page-open #chatPanel:has(#chatWindow:not([hidden])) .chat-main-tabs{display:none!important}
 </style>
 
 <style id="barchalor-splash-styles">
@@ -741,7 +744,7 @@ button:disabled{filter:saturate(.65)}
 <span class="switch" id="switchMode" hidden>Back to Log In</span><div id="status" role="status" aria-live="polite"></div></section>
 <section id="app"><nav id="quickChatNav" aria-label="Main navigation"><button id="feedNavButton" type="button" aria-label="Home feed" title="Home feed"><span class="quick-nav-icon" aria-hidden="true">⌂</span><span class="quick-nav-label">Home</span></button><button id="privateChatNavButton" type="button" aria-label="Private chat and find people" title="Private chat and find people"><span class="quick-nav-icon quick-nav-chat" aria-hidden="true">☷</span><span id="chatNavUnreadBadge" class="chat-nav-unread" hidden>0</span><span class="quick-nav-label">Chat</span></button><button id="stageNavButton" type="button" aria-label="Stage" title="Stage"><span class="quick-nav-icon" aria-hidden="true">♩</span><span class="quick-nav-label">Stage</span></button></nav><div class="layout"><aside class="panel left-panel"><section class="qcoin-sidebar-card"><div class="qcoin-card-top"><span>🪙 Q COIN WALLET</span><span class="qcoin-status-dot">●</span></div><div class="qcoin-sidebar-balance" id="qcoinSidebarBalance">— Q</div><div class="qcoin-sidebar-caption">Your Barchalor balance</div><button type="button" class="primary qcoin-wallet-action" id="qcoinSidebarOpen">Open wallet</button></section><h3>🌍 Your community</h3><p class="muted">Meet people, share your thoughts and join the conversation.</p><p class="muted" style="margin-top:12px">Use member search to start a private conversation.</p><h3 style="margin-top:20px">🟢 Members online</h3><div id="onlineMembers" class="online-list"><p class="muted">Connecting…</p></div></aside><main>
 
-<div class="composer"><h3 style="margin-bottom:12px">Create a post</h3><form id="postForm"><textarea id="postText" maxlength="5000" placeholder="What's on your mind? (optional if you add a photo)"></textarea><div class="upload-row"><label for="postImage"><strong>📷 Add a photo</strong></label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Maximum 5 MB</span></div><div id="previewWrap" class="preview-wrap"><img id="imagePreview" alt="Selected image preview"><button id="removeImage" type="button" class="secondary">Remove photo</button></div><button id="postButton" class="primary" type="submit">Publish post</button></form></div><div id="feedStatus">Loading posts...</div><div id="feed"></div><section id="chatPanel"><div class="chat-page-heading"><button type="button" id="backToFeedButton" class="secondary">← Feed</button><h3>Private messages</h3></div><div class="chat-search-row"><input id="memberSearch" type="search" placeholder="Find members by name or username" maxlength="60"><button id="searchButton" class="primary" type="button">Search</button></div><div id="chatStatus" class="chat-status" aria-live="polite">Search for a member to start chatting.</div><div id="memberResults" class="member-results"></div><h4 style="margin-top:15px">Your conversations</h4><div id="conversationList" class="conversation-list"></div><div id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-header"></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div id="typingIndicator" class="chat-typing-indicator" aria-live="polite" hidden></div><form id="chatForm" class="chat-compose"><textarea id="chatText" maxlength="4000" placeholder="Write a private message..."></textarea><div class="chat-compose-bottom"><label for="chatImage">📷 Photo</label><input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Max 5 MB</span><button id="sendChatButton" class="primary" type="submit">Send</button></div></form></div></section>
+<div class="composer"><h3 style="margin-bottom:12px">Create a post</h3><form id="postForm"><textarea id="postText" maxlength="5000" placeholder="What's on your mind? (optional if you add a photo)"></textarea><div class="upload-row"><label for="postImage"><strong>📷 Add a photo</strong></label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Maximum 5 MB</span></div><div id="previewWrap" class="preview-wrap"><img id="imagePreview" alt="Selected image preview"><button id="removeImage" type="button" class="secondary">Remove photo</button></div><button id="postButton" class="primary" type="submit">Publish post</button></form></div><div id="feedStatus">Loading posts...</div><div id="feed"></div><section id="chatPanel"><div class="chat-page-heading"><button type="button" id="backToFeedButton" class="secondary">← Feed</button><h3>Private messages</h3></div><div class="chat-main-tabs" role="tablist" aria-label="Chat sections"><button type="button" id="chatsTabButton" class="chat-main-tab active" aria-selected="true">💬 Chats</button><button type="button" id="communityTabButton" class="chat-main-tab" aria-selected="false">🌍 My Community</button></div><div id="chatDirectoryPanel"><div class="chat-search-row"><input id="memberSearch" type="search" placeholder="Find members by name or username" maxlength="60" autocomplete="off"><button id="searchButton" class="primary" type="button">Search</button></div><div id="chatStatus" class="chat-status" aria-live="polite">Search for a member to add as a friend.</div><div id="memberResults" class="member-results"></div><h4 style="margin-top:15px">Your conversations</h4><div id="conversationList" class="conversation-list"></div></div><div id="myCommunityPanel" hidden><div class="community-section"><h4>📨 Friend requests</h4><div id="incomingFriendRequests" class="community-list"><div class="chat-empty">Loading friend requests…</div></div></div><div class="community-section"><h4>✨ People Barchalor suggests</h4><p class="muted">Discover members you may like to connect with.</p><div id="friendSuggestions" class="community-list"><div class="chat-empty">Loading suggestions…</div></div></div></div><div id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-header"></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div id="typingIndicator" class="chat-typing-indicator" aria-live="polite" hidden></div><form id="chatForm" class="chat-compose"><textarea id="chatText" maxlength="4000" placeholder="Write a private message..."></textarea><div class="chat-compose-bottom"><label for="chatImage">📷 Photo</label><input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Max 5 MB</span><button id="sendChatButton" class="primary" type="submit">Send</button></div></form></div></section>
 <section id="stagePage" hidden aria-labelledby="stageTitle">
   <div class="stage-hero"><div class="stage-kicker">BARCHALOR ENTERTAINMENT</div><h2 id="stageTitle">🎤 Barchalor Stage</h2><p>Discover talent. Enjoy live performances. Celebrate artists.</p><div class="stage-schedule-pill">🎤 Live performances · Anytime an approved artist is authorised</div></div>
   <div class="stage-performance-shell" id="stagePerformanceShell">
@@ -867,6 +870,7 @@ function returnToConversationList(){
   stopMessageRealtime();
   const win=document.getElementById('chatWindow');
   if(win) win.hidden=true;
+  if($('chatForm'))$('chatForm').hidden=false;
   document.body.classList.remove('chat-conversation-open');
   const back=document.getElementById('backToFeedButton');
   if(back) back.textContent='← Feed';
@@ -884,11 +888,10 @@ function openPrivateChatPage(){
   const panel=document.getElementById('chatPanel');
   if(panel) panel.scrollTop=0;
   window.scrollTo({top:0,behavior:'smooth'});
-  const input=document.getElementById('memberSearch');
-  if(input) input.focus({preventScroll:true});
   loadConversations();
 }
 function closePrivateChatPage(){
+  if($('chatWindow')&&!$('chatWindow').hidden)returnToConversationList();
   document.body.classList.remove('chat-page-open');
   document.getElementById('privateChatNavButton')?.classList.remove('active');
   document.getElementById('feedNavButton')?.classList.add('active');
@@ -903,6 +906,15 @@ document.getElementById('backToFeedButton')?.addEventListener('click',()=>{
   else closePrivateChatPage();
 });
 document.getElementById('privateChatNavButton')?.addEventListener('click',openPrivateChatPage);
+function showChatMainTab(tab){
+ const community=tab==='community';
+ $('chatDirectoryPanel').hidden=community;$('myCommunityPanel').hidden=!community;
+ $('chatsTabButton').classList.toggle('active',!community);$('communityTabButton').classList.toggle('active',community);
+ $('chatsTabButton').setAttribute('aria-selected',String(!community));$('communityTabButton').setAttribute('aria-selected',String(community));
+ if(community)loadMyCommunity();
+}
+$('chatsTabButton')?.addEventListener('click',()=>showChatMainTab('chats'));
+$('communityTabButton')?.addEventListener('click',()=>showChatMainTab('community'));
 document.getElementById('feedNavButton')?.addEventListener('click',()=>{closePrivateChatPage();window.scrollTo({top:0,behavior:'smooth'});});
 
 
@@ -1366,10 +1378,80 @@ async function loadComments(postId,container){
   row.append(commentHead,text);container.append(row);
  }
 }
-// Member search and private conversations
+// Friend requests and private conversations. The friend_requests table is created
+// by the companion SQL migration supplied with this update.
 $('searchButton').addEventListener('click',searchMembers);$('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchMembers()}});
-async function searchMembers(){if(!currentUser)return;const term=$('memberSearch').value.trim();$('memberResults').replaceChildren();if(term.length<2){$('chatStatus').textContent='Enter at least 2 letters to search.';return}$('chatStatus').textContent='Searching members...';try{const safe=term.replace(/[,%()]/g,' ').trim();const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio').neq('id',currentUser.id).or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`).limit(15);if(error)throw error;if(!data?.length){$('chatStatus').textContent='No members found. They may need to sign in once to create their profile.';return}$('chatStatus').textContent='Select a member to start a private chat.';for(const person of data){const button=document.createElement('button');button.type='button';button.className='member-result';const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const strong=document.createElement('strong');strong.textContent=person.display_name||person.username;const sub=document.createElement('span');sub.textContent='@'+person.username;meta.append(strong,sub);const start=document.createElement('span');start.textContent='Message ›';start.className='muted';button.append(av,meta,start);button.addEventListener('click',()=>startChat(person));$('memberResults').append(button)}}catch(error){$('chatStatus').textContent='Member search failed: '+error.message}}
-async function startChat(person){$('chatStatus').textContent='Opening private chat...';try{const {data,error}=await db.rpc('start_private_chat',{other_user_id:person.id});if(error)throw error;activeOtherUser=person;activeConversationId=data;await loadConversations();await openConversation(data,person)}catch(error){$('chatStatus').textContent='Could not start chat: '+error.message+'. The secure start_private_chat database function may not have been created successfully.'}}
+async function getFriendState(otherId){
+ if(!currentUser||!otherId)return 'none';
+ const {data,error}=await db.from('barchalor_friend_requests').select('id,sender_id,receiver_id,status').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${currentUser.id})`).limit(1);
+ if(error)throw error;const row=data?.[0];if(!row)return 'none';if(row.status==='accepted')return 'friends';return row.sender_id===currentUser.id?'sent':'received';
+}
+async function sendFriendRequest(otherId){
+ const {error}=await db.from('barchalor_friend_requests').insert({sender_id:currentUser.id,receiver_id:otherId,status:'pending'});
+ if(error&&error.code!=='23505')throw error;
+}
+async function acceptFriendRequest(otherId){
+ const {data,error}=await db.from('barchalor_friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('sender_id',otherId).eq('receiver_id',currentUser.id).eq('status','pending').select('id').maybeSingle();
+ if(error)throw error;if(!data)throw new Error('This friend request is no longer available. Refresh My Community and try again.');
+}
+function createMemberIdentity(person){
+ const identity=document.createElement('button');identity.type='button';identity.className='member-result';identity.style.flex='1';
+ const av=makeAvatar(person);av.dataset.userId=person.id;
+ const meta=document.createElement('div');meta.className='member-meta';const strong=document.createElement('strong');strong.textContent=person.display_name||person.username||'Barchalor member';const sub=document.createElement('span');sub.textContent='@'+(person.username||'member');meta.append(strong,sub);identity.append(av,meta);identity.addEventListener('click',()=>openFriendPreview(person));return identity;
+}
+async function addFriendAction(person,button){
+ if(button.disabled)return;button.disabled=true;
+ try{await sendFriendRequest(person.id);button.textContent='Request sent';button.className='friend-action';$('chatStatus').textContent='Friend request sent to '+(person.display_name||person.username||'this member')+'.';}
+ catch(error){button.disabled=false;$('chatStatus').textContent='Could not send friend request: '+error.message;}
+}
+async function searchMembers(){
+ if(!currentUser)return;const term=$('memberSearch').value.trim();$('memberResults').replaceChildren();if(term.length<2){$('chatStatus').textContent='Enter at least 2 letters to search.';return}
+ $('chatStatus').textContent='Searching members…';
+ try{
+  const safe=term.replace(/[,%()]/g,' ').trim();const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,last_seen_at,show_last_seen').neq('id',currentUser.id).or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`).limit(15);if(error)throw error;
+  if(!data?.length){$('chatStatus').textContent='No members found. They may need to sign in once to create their profile.';return}
+  const ids=data.map(p=>p.id);const {data:requests,error:requestError}=await db.from('barchalor_friend_requests').select('id,sender_id,receiver_id,status').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);if(requestError)throw requestError;
+  const byPerson=new Map();for(const req of requests||[]){const other=req.sender_id===currentUser.id?req.receiver_id:req.sender_id;if(ids.includes(other))byPerson.set(other,req)}
+  $('chatStatus').textContent='Add a friend or open a member to view their chat request status.';
+  for(const person of data){const row=document.createElement('div');row.className='community-person';row.append(createMemberIdentity(person));const req=byPerson.get(person.id);const action=document.createElement('button');action.type='button';action.className='friend-action';
+   if(req?.status==='accepted'){action.textContent='Friends';action.disabled=true;}
+   else if(req?.status==='pending'&&req.sender_id===currentUser.id){action.textContent='Request sent';action.disabled=true;}
+   else if(req?.status==='pending'){action.textContent='Accept request';action.className='primary';action.addEventListener('click',async()=>{action.disabled=true;try{await acceptFriendRequest(person.id);action.textContent='Friends';await loadMyCommunity()}catch(e){action.disabled=false;$('chatStatus').textContent=e.message}})}
+   else{action.textContent='＋ Add Friend';action.addEventListener('click',()=>addFriendAction(person,action))}
+   row.append(action);$('memberResults').append(row);
+  }
+ }catch(error){$('chatStatus').textContent='Member search failed: '+error.message}
+}
+async function openFriendPreview(person){
+ let state='none';try{state=await getFriendState(person.id)}catch(error){$('chatStatus').textContent='Could not check friendship: '+error.message;return}
+ if(state==='friends'){await startChat(person);return}
+ try{if(window.history.state?.barchalorView!=='chat-conversation')window.history.pushState({barchalorView:'chat-conversation'},'',window.location.href)}catch(_){}
+ stopMessageRealtime();activeConversationId=null;activeOtherUser=person;document.body.classList.add('chat-conversation-open');$('backToFeedButton').textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();$('chatMessages').replaceChildren();$('typingIndicator').hidden=true;$('chatForm').hidden=true;
+ const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);$('chatHeader').append(av,meta);
+ const lock=document.createElement('div');lock.className='friend-lock-card';const heading=document.createElement('strong');heading.textContent='Become friends to start chatting';const desc=document.createElement('p');desc.textContent=state==='sent'?'Your friend request has been sent. You can message after they accept.':'Send a friend request to connect. You can message after they accept.';const action=document.createElement('button');action.type='button';action.className='primary';
+ if(state==='sent'){action.textContent='Request sent';action.disabled=true}
+ else if(state==='received'){action.textContent='Accept friend request';action.addEventListener('click',async()=>{action.disabled=true;try{await acceptFriendRequest(person.id);await startChat(person)}catch(e){action.disabled=false;desc.textContent=e.message}})}
+ else{action.textContent='Request to be friends';action.addEventListener('click',async()=>{action.disabled=true;try{await sendFriendRequest(person.id);action.textContent='Request sent';desc.textContent='Request sent. You can message after they accept.';await loadMyCommunity()}catch(e){action.disabled=false;desc.textContent='Could not send request: '+e.message}})}
+ lock.append(heading,desc,action);$('chatMessages').append(lock);$('chatStatus').textContent='You can message this member after they accept your friend request.';
+}
+async function startChat(person){
+ let state;try{state=await getFriendState(person.id)}catch(error){$('chatStatus').textContent='Could not check friendship: '+error.message;return}
+ if(state!=='friends'){await openFriendPreview(person);return}
+ $('chatStatus').textContent='Opening private chat…';$('chatForm').hidden=false;
+ try{const {data,error}=await db.rpc('start_private_chat',{other_user_id:person.id});if(error)throw error;activeOtherUser=person;activeConversationId=data;await loadConversations();await openConversation(data,person)}catch(error){$('chatStatus').textContent='Could not start chat: '+error.message+'. Check the start_private_chat database function.'}
+}
+async function loadMyCommunity(){
+ if(!currentUser)return;const incoming=$('incomingFriendRequests'),suggestions=$('friendSuggestions');incoming.replaceChildren();suggestions.replaceChildren();
+ try{
+  const {data:requests,error}=await db.from('barchalor_friend_requests').select('id,sender_id,receiver_id,created_at').eq('receiver_id',currentUser.id).eq('status','pending').order('created_at',{ascending:false});if(error)throw error;
+  if(!requests?.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent='No friend requests right now.';incoming.append(empty)}
+  else{const ids=requests.map(r=>r.sender_id);const {data:people,error:peopleError}=await db.from('profiles').select('id,username,display_name,avatar_url,bio').in('id',ids);if(peopleError)throw peopleError;const map=new Map((people||[]).map(p=>[p.id,p]));for(const req of requests){const person=map.get(req.sender_id);if(!person)continue;const row=document.createElement('div');row.className='community-person';row.append(createMemberIdentity(person));const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='Accept';accept.addEventListener('click',async()=>{accept.disabled=true;try{await acceptFriendRequest(person.id);row.remove();await loadMyCommunity();$('chatStatus').textContent='You and '+(person.display_name||person.username)+' are now friends.'}catch(e){accept.disabled=false;$('chatStatus').textContent='Could not accept request: '+e.message}});row.append(accept);incoming.append(row)}}
+  const {data:allReq,error:reqError}=await db.from('barchalor_friend_requests').select('sender_id,receiver_id,status').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);if(reqError)throw reqError;const excluded=new Set([currentUser.id]);for(const r of allReq||[]){excluded.add(r.sender_id===currentUser.id?r.receiver_id:r.sender_id)}
+  const {data:candidates,error:candidateError}=await db.from('profiles').select('id,username,display_name,avatar_url,bio').neq('id',currentUser.id).limit(40);if(candidateError)throw candidateError;const picks=(candidates||[]).filter(p=>!excluded.has(p.id)).slice(0,12);
+  if(!picks.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent='No new suggestions at the moment. Check back later.';suggestions.append(empty)}
+  for(const person of picks){const row=document.createElement('div');row.className='community-person';row.append(createMemberIdentity(person));const add=document.createElement('button');add.type='button';add.className='friend-action';add.textContent='＋ Add Friend';add.addEventListener('click',()=>addFriendAction(person,add));row.append(add);suggestions.append(row)}
+ }catch(error){incoming.textContent='Could not load My Community: '+error.message;suggestions.replaceChildren()}
+}
 let conversationRealtimeChannel=null;
 let conversationLoadInProgress=false;
 let conversationInitialised=false;
@@ -1418,6 +1500,7 @@ async function loadConversations(options={}){
   const visibleIds=visibleMembers.map(m=>m.conversation_id);
   const {data:allMembers,error:me}=await db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',visibleIds);if(me)throw me;
   const others=(allMembers||[]).filter(m=>m.user_id!==currentUser.id);const otherIds=[...new Set(others.map(m=>m.user_id))];
+  const {data:acceptedRows,error:acceptedError}=otherIds.length?await db.from('barchalor_friend_requests').select('sender_id,receiver_id').eq('status','accepted').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`):{data:[],error:null};if(acceptedError)throw acceptedError;const acceptedIds=new Set((acceptedRows||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id));const friendVisibleMembers=visibleMembers.filter(m=>{const other=others.find(x=>String(x.conversation_id)===String(m.conversation_id));return other&&acceptedIds.has(other.user_id)});
   const {data:profiles,error:pe}=otherIds.length?await db.from('profiles').select('id,username,display_name,avatar_url,bio,last_seen_at,show_last_seen').in('id',otherIds):{data:[],error:null};if(pe)throw pe;
   const pmap=new Map((profiles||[]).map(p=>[p.id,p]));
   const {data:recentMessages,error:msgError}=await db.from('messages').select('id,conversation_id,sender_id,content,image_url,created_at,read_at').in('conversation_id',visibleIds).order('created_at',{ascending:false}).limit(Math.min(1000,ids.length*20));
@@ -1427,12 +1510,13 @@ async function loadConversations(options={}){
     if(!latestByConversation.has(String(msg.conversation_id)))latestByConversation.set(String(msg.conversation_id),msg);
     if(msg.sender_id!==currentUser.id&&!msg.read_at)unreadByConversation.set(String(msg.conversation_id),(unreadByConversation.get(String(msg.conversation_id))||0)+1);
   }
-  const rows=visibleMembers.map(m=>{
+  const rows=friendVisibleMembers.map(m=>{
    const other=others.find(x=>String(x.conversation_id)===String(m.conversation_id));
    const person=pmap.get(other?.user_id)||{id:other?.user_id,username:'member',display_name:'Barchalor member'};
    const latest=latestByConversation.get(String(m.conversation_id));
    return {member:m,person,latest,unread:unreadByConversation.get(String(m.conversation_id))||0};
   }).sort((a,b)=>new Date(b.latest?.created_at||b.member.joined_at||0)-new Date(a.latest?.created_at||a.member.joined_at||0));
+  if(!rows.length){box.replaceChildren();const empty=document.createElement('div');empty.className='chat-empty';empty.textContent='No chats yet. Add friends in My Community or search for members above.';box.append(empty);updateChatUnreadBadge(0);conversationInitialised=true;startConversationRealtime();return}
   const totalUnread=rows.reduce((sum,row)=>sum+row.unread,0);updateChatUnreadBadge(totalUnread);
   if(options.notify&&options.incomingMessage){
     const msg=options.incomingMessage;
@@ -1512,7 +1596,7 @@ function confirmBarchalorDelete(title,description,confirmLabel='Delete'){
 }
 
 async function hideConversationForMe(conversationId){const {error}=await db.from('barchalor_hidden_conversations').insert({conversation_id:conversationId,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not delete conversation: '+error.message);return}if(String(activeConversationId)===String(conversationId))returnToConversationList();await loadConversations()}
-async function openConversation(conversationId,person){try{if(window.history.state?.barchalorView!=='chat-conversation')window.history.pushState({barchalorView:'chat-conversation'},'',window.location.href)}catch(_){}activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send 1 Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin));$('chatHeader').append(av,meta,sendCoin);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
+async function openConversation(conversationId,person){const friendState=await getFriendState(person.id);if(friendState!=='friends'){await openFriendPreview(person);return} $('chatForm').hidden=false;try{if(window.history.state?.barchalorView!=='chat-conversation')window.history.pushState({barchalorView:'chat-conversation'},'',window.location.href)}catch(_){}activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send 1 Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin));$('chatHeader').append(av,meta,sendCoin);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
 async function sendQCoinToChatMember(button){
   if(!currentUser||!activeOtherUser||!activeConversationId)return;
   if(button.disabled)return;
@@ -1595,7 +1679,7 @@ function startMessageAutoRefresh(){if(messageRefreshTimer)clearInterval(messageR
 function stopMessageRealtime(){if(messageChannel){db.removeChannel(messageChannel);messageChannel=null}if(typingChannel){db.removeChannel(typingChannel);typingChannel=null}if(messageRefreshTimer){clearInterval(messageRefreshTimer);messageRefreshTimer=null}clearTimeout(typingStopTimer);if($('typingIndicator'))$('typingIndicator').hidden=true}
 function sendTypingStatus(){if(!typingChannel||!activeConversationId)return;const now=Date.now();if(now-lastTypingSent<900)return;lastTypingSent=now;typingChannel.send({type:'broadcast',event:'typing',payload:{user_id:currentUser.id,conversation_id:activeConversationId}})}
 $('chatText').addEventListener('input',()=>{if($('chatText').value.trim())sendTypingStatus()});
-$('chatForm').addEventListener('submit',async event=>{event.preventDefault();if(!currentUser||!activeConversationId)return;const content=$('chatText').value.trim(),file=$('chatImage').files[0];if(!content&&!file){$('chatStatus').textContent='Write a message or select a photo first.';return}const button=$('sendChatButton');button.disabled=true;try{let imageUrl=null;if(file)imageUrl=await uploadImage(file,'messages');const {data:newMessage,error}=await db.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content:content||null,image_url:imageUrl}).select('id').single();if(error)throw error;if(newMessage?.id)sendPushForEvent('message',newMessage.id);$('chatText').value='';$('chatImage').value='';$('chatStatus').textContent='Message sent.';await loadActiveMessages();await loadConversations()}catch(error){$('chatStatus').textContent='Message failed: '+error.message}finally{button.disabled=false}});
+$('chatForm').addEventListener('submit',async event=>{event.preventDefault();if(!currentUser||!activeConversationId)return;try{if(await getFriendState(activeOtherUser?.id)!=='friends')throw new Error('You can only message accepted friends.');}catch(e){$('chatStatus').textContent=e.message;return}const content=$('chatText').value.trim(),file=$('chatImage').files[0];if(!content&&!file){$('chatStatus').textContent='Write a message or select a photo first.';return}const button=$('sendChatButton');button.disabled=true;try{let imageUrl=null;if(file)imageUrl=await uploadImage(file,'messages');const {data:newMessage,error}=await db.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content:content||null,image_url:imageUrl}).select('id').single();if(error)throw error;if(newMessage?.id)sendPushForEvent('message',newMessage.id);$('chatText').value='';$('chatImage').value='';$('chatStatus').textContent='Message sent.';await loadActiveMessages();await loadConversations()}catch(error){$('chatStatus').textContent='Message failed: '+error.message}finally{button.disabled=false}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeConversationId)loadActiveMessages()});
 // Profile menu tabs: keep Profile and Settings inside the same menu.
 function showProfileMenuTab(tab){
