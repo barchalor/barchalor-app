@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Barchalor — Connect with Everyone</title>
+<meta name="theme-color" content="#f04455"><link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
@@ -637,6 +638,24 @@ header .logo::after{content:"✦ ❄ ✦";position:absolute;left:calc(100% + 8px
 .barchalor-shared-post img{display:block;max-width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-top:8px}
 @media(min-width:600px){.barchalor-share-backdrop{align-items:center}}
 
+
+/* Gentle Barchalor PWA installation invitation */
+#barchalorInstallModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(35,18,23,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#barchalorInstallModal.open{display:flex;animation:barchalorInstallFade .28s ease both}
+.barchalor-install-card{width:min(390px,100%);position:relative;overflow:hidden;border:1px solid #ffe1e5;border-radius:26px;background:linear-gradient(180deg,#fff7f7 0%,#fff 62%);padding:28px 23px 22px;text-align:center;box-shadow:0 24px 75px rgba(70,18,30,.24);animation:barchalorInstallPop .38s cubic-bezier(.2,.8,.2,1) both}
+.barchalor-install-glow{position:absolute;width:190px;height:190px;border-radius:50%;background:#ffe1e5;filter:blur(3px);top:-112px;left:calc(50% - 95px);pointer-events:none}
+.barchalor-install-logo{position:relative;width:64px;height:64px;display:grid;place-items:center;margin:0 auto 14px;border-radius:21px;background:linear-gradient(145deg,#ff8795,#e94356);color:white;font-size:42px;font-weight:900;box-shadow:0 9px 22px #e9435640}
+.barchalor-install-card h2{position:relative;color:#c92f48;font-size:25px;letter-spacing:-.7px;margin:0 0 9px}
+.barchalor-install-card p{color:#76656a;font-size:14px;line-height:1.55;margin:0 auto 17px;max-width:310px}
+.barchalor-install-benefit{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;color:#a43c50;font-size:12px;font-weight:700}
+.barchalor-install-benefit span{background:#fff0f2;border:1px solid #ffe0e5;border-radius:30px;padding:6px 9px}
+#barchalorInstallNow{width:100%;min-height:49px;border-radius:14px;font-size:15px}
+#barchalorInstallLater{display:block;width:100%;margin-top:9px;padding:10px;border:0;background:transparent;color:#88767b;font-weight:700}
+#barchalorInstallHelp{display:none;margin:12px 0 0;padding:12px;border-radius:12px;background:#fff0f2;color:#6e4d55;text-align:left;font-size:13px;line-height:1.55}
+#barchalorInstallHelp.show{display:block}
+@keyframes barchalorInstallFade{from{opacity:0}to{opacity:1}}@keyframes barchalorInstallPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#barchalorInstallModal.open,.barchalor-install-card{animation:none}}
+
 </style>
 
 <style id="barchalor-splash-styles">
@@ -840,6 +859,18 @@ button:disabled{filter:saturate(.65)}
 </section>
 </main><aside class="panel right-panel"><h3>💬 Community</h3><p class="muted">Share posts and talk privately with other members.</p><h3 style="margin-top:18px">🟢 Members online</h3><div id="onlineMembersRight" class="online-list"></div></aside></div></section>
 
+
+<div id="barchalorInstallModal" role="dialog" aria-modal="true" aria-labelledby="barchalorInstallTitle" aria-describedby="barchalorInstallDescription">
+ <section class="barchalor-install-card">
+  <div class="barchalor-install-glow" aria-hidden="true"></div><div class="barchalor-install-logo" aria-hidden="true">b</div>
+  <h2 id="barchalorInstallTitle">Make Barchalor yours! ❤️</h2>
+  <p id="barchalorInstallDescription">Enjoy a faster, easier way to connect with your people. Add Barchalor to your home screen and keep your community close.</p>
+  <div class="barchalor-install-benefit"><span>✨ Quick access</span><span>❤️ Your community</span></div>
+  <button id="barchalorInstallNow" class="primary" type="button">↓ Install Barchalor</button>
+  <div id="barchalorInstallHelp" role="status" aria-live="polite"></div>
+  <button id="barchalorInstallLater" type="button">Maybe later</button>
+ </section>
+</div>
 <div id="loginAnnouncement" role="dialog" aria-modal="true" aria-labelledby="announcementTitle"><section class="announcement-card"><h2 id="announcementTitle">🎉 IMPORTANT ANNOUNCEMENT TO ALL BARCHALOR MEMBERS!</h2><div class="announcement-copy" id="announcementCopy">❤️ Hello, Barchalor Family!
 
 We are excited to have you as part of our growing community! We are working hard behind the scenes to make Barchalor a rewarding platform where members can connect, share memories, support one another and earn rewards.
@@ -1207,6 +1238,32 @@ function showQCoinAnnouncement(onClose) {
   ok.onclick=()=>{ modal.classList.remove('open'); if(onClose)onClose(); };
 }
 $('announcementCopy')?.addEventListener('scroll',()=>{const c=$('announcementCopy');if(c.scrollTop+c.clientHeight>=c.scrollHeight-8)$('announcementOk').disabled=false});
+
+// Progressive Web App installation invitation. This uses the browser's own install prompt
+// and never replaces or unregisters the existing Firebase messaging service worker.
+let barchalorDeferredInstallPrompt=null;
+let barchalorInstallPromptShown=false;
+function barchalorIsInstalled(){return window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true||document.referrer.startsWith('android-app://')}
+function barchalorShowInstallPrompt(){
+ const modal=$('barchalorInstallModal');if(!modal||!currentUser||barchalorIsInstalled()||barchalorInstallPromptShown)return;
+ if(localStorage.getItem('barchalor_install_dismissed')==='1')return;
+ barchalorInstallPromptShown=true;modal.classList.add('open');
+}
+async function barchalorScheduleInstallPrompt(){if(!currentUser||barchalorIsInstalled())return;try{if('serviceWorker'in navigator&&window.isSecureContext){const appBase=new URL('./',window.location.href);const workerUrl=new URL('firebase-messaging-sw.js',appBase);await navigator.serviceWorker.register(workerUrl.href,{scope:appBase.pathname,updateViaCache:'none'});}}catch(error){console.warn('Existing Barchalor/Firebase worker could not be registered for installation readiness:',error)}window.setTimeout(barchalorShowInstallPrompt,2600)}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();barchalorDeferredInstallPrompt=event;});
+window.addEventListener('appinstalled',()=>{barchalorDeferredInstallPrompt=null;const modal=$('barchalorInstallModal');if(modal)modal.classList.remove('open');localStorage.setItem('barchalor_install_dismissed','1');});
+$('barchalorInstallNow')?.addEventListener('click',async()=>{
+ const help=$('barchalorInstallHelp');
+ if(barchalorDeferredInstallPrompt){const promptEvent=barchalorDeferredInstallPrompt;barchalorDeferredInstallPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted'){localStorage.setItem('barchalor_install_dismissed','1');$('barchalorInstallModal').classList.remove('open')}else{help.textContent='No problem. You can install Barchalor whenever you are ready.';help.classList.add('show')}}catch(error){help.textContent='Your browser could not open the install prompt. Use the browser menu and choose “Install app” or “Add to Home screen”.';help.classList.add('show')}return;}
+ const ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/i.test(ua)){help.innerHTML='To install on iPhone or iPad:<br>1. Tap the <strong>Share</strong> button in Safari.<br>2. Choose <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>.';}
+ else if(/Android/i.test(ua)){help.innerHTML='To install on Android:<br>1. Open your browser menu (⋮).<br>2. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>3. Confirm the installation.';}
+ else{help.textContent='Open your browser menu and look for “Install Barchalor” or “Install app”.';}
+ help.classList.add('show');
+});
+$('barchalorInstallLater')?.addEventListener('click',()=>{localStorage.setItem('barchalor_install_dismissed','1');$('barchalorInstallModal').classList.remove('open')});
+$('barchalorInstallModal')?.addEventListener('click',event=>{if(event.target===$('barchalorInstallModal')){$('barchalorInstallModal').classList.remove('open');localStorage.setItem('barchalor_install_dismissed','1')}});
+
 let initialisePromise=null;
 async function initialise(){
   if(initialisePromise)return initialisePromise;
@@ -1224,7 +1281,7 @@ async function initialise(){
     if(pendingMeta.barchalor_pending_signup===true){$('app').style.display='none';$('auth').style.display='block';showAuthPanel('password');$('passwordSetup').querySelector('h2').textContent='Create your password';showStatus('Email verified. Create and confirm your password to finish joining.');return;}
     // Show the bell immediately after confirming a signed-in user, before feed/profile requests.
     $('notificationWrap').style.display='inline-block';$('qcoinOpenButton').style.display='inline-flex';
-    $('auth').style.display='none';$('app').style.display='block';$('logout').style.display='inline-block';$('account').textContent=currentUser.email||'Signed in';schedulePushPermissionPrompt();
+    $('auth').style.display='none';$('app').style.display='block';$('logout').style.display='inline-block';$('account').textContent=currentUser.email||'Signed in';schedulePushPermissionPrompt();barchalorScheduleInstallPrompt();
     try{await ensureProfile(currentUser)}catch(error){console.error('Profile setup:',error)}
     try{await loadQCoinWallet()}catch(error){console.warn('Q Coin wallet is not configured yet:',error)}
     // Keep optional sections from preventing notifications from appearing.
