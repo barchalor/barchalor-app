@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Barchalor — Connect with Everyone</title>
-<meta name="theme-color" content="#f04455"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f04455"><link rel="manifest" href="manifest.webmanifest"><script id="barchalor-theme-preload">try{if(localStorage.getItem("barchalor_theme")==="dark")document.documentElement.setAttribute("data-barchalor-theme","dark")}catch(_){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
@@ -950,7 +950,7 @@ Thank you for believing in us.</div><div class="announcement-footer"><button id=
   </section>
 </div>
 
-<div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><section class="profile-modal"><div class="modal-title"><h2 id="profileModalTitle">My profile</h2><div class="modal-nav-actions"><button id="profileBackButton" class="modal-back-button" type="button">← Back</button><button id="closeProfile" class="icon-close" type="button" aria-label="Close">✕</button></div></div><div class="profile-modal-tabs" role="tablist" aria-label="Profile menu"><button type="button" id="profileTabButton" class="profile-tab active" role="tab" aria-selected="true">👤 Profile</button><button type="button" id="settingsTabButton" class="profile-tab" role="tab" aria-selected="false">⚙️ Settings</button></div><div id="profileTabContent" class="profile-tab-content"><div class="profile-card"><div id="profileAvatarPreview" class="avatar profile-big">?</div><div><strong id="profilePreviewName">Your name</strong><div id="profilePreviewUsername" class="muted">@username</div><div id="profilePreviewBio" class="bio-text">Add a short bio about yourself.</div></div></div><form id="profileForm" class="profile-form"><label>Profile picture<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="muted">JPG, PNG, WEBP or GIF; maximum 5 MB.</div><button id="removeAvatar" class="secondary" type="button">Remove profile picture</button><label>Display name<input id="displayNameInput" maxlength="60" required placeholder="Your display name"></label><label>Username<input id="usernameInput" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="letters, numbers and underscore"></label><label>Bio<textarea id="bioInput" maxlength="180" placeholder="Tell people a little about yourself"></textarea></label><div id="profileStatus" class="chat-status" role="status"></div><button id="saveProfile" class="primary" type="submit">Save profile</button></form></div><section id="settingsTabContent" class="profile-tab-content" hidden><h3 class="settings-heading">Settings</h3><p class="muted settings-intro">Manage your Barchalor account and app preferences.</p><div class="settings-row"><div><strong>Signed-in account</strong><p id="settingsEmail" class="muted">Your account email</p></div><span>🔐</span></div><div class="settings-row"><div><strong>Appearance</strong><p class="muted">Light red and white theme</p></div><span class="theme-chip">Light</span></div><div class="settings-row"><div><strong>Private chats</strong><p class="muted">Your conversations are shown in the Private Chat section.</p></div><span>💬</span></div><div class="settings-row"><div><strong>Read Receipts</strong><p class="muted">Let other members know when you have read their messages.</p></div><label class="privacy-switch"><input id="readReceiptsToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Didn't Reply status</strong><p class="muted">Allow a sender to see this status if you read a message and don't reply within 24 hours.</p></div><label class="privacy-switch"><input id="noReplyToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Show my last seen</strong><p class="muted">Let other members see when you were last active.</p></div><label class="privacy-switch"><input id="lastSeenToggle" type="checkbox" checked><span>On</span></label></div><p id="messagePrivacyStatus" class="muted" role="status" aria-live="polite"></p><div class="settings-note">Keep your password private. Barchalor will never ask you to share your password in a chat.</div><button id="logout" class="secondary settings-logout" type="button" onclick="logout()">Log out</button><button id="settingsDoneButton" class="primary settings-done" type="button">Done</button></section></section></div>
+<div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><section class="profile-modal"><div class="modal-title"><h2 id="profileModalTitle">My profile</h2><div class="modal-nav-actions"><button id="profileBackButton" class="modal-back-button" type="button">← Back</button><button id="closeProfile" class="icon-close" type="button" aria-label="Close">✕</button></div></div><div class="profile-modal-tabs" role="tablist" aria-label="Profile menu"><button type="button" id="profileTabButton" class="profile-tab active" role="tab" aria-selected="true">👤 Profile</button><button type="button" id="settingsTabButton" class="profile-tab" role="tab" aria-selected="false">⚙️ Settings</button></div><div id="profileTabContent" class="profile-tab-content"><div class="profile-card"><div id="profileAvatarPreview" class="avatar profile-big">?</div><div><strong id="profilePreviewName">Your name</strong><div id="profilePreviewUsername" class="muted">@username</div><div id="profilePreviewBio" class="bio-text">Add a short bio about yourself.</div></div></div><form id="profileForm" class="profile-form"><label>Profile picture<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="muted">JPG, PNG, WEBP or GIF; maximum 5 MB.</div><button id="removeAvatar" class="secondary" type="button">Remove profile picture</button><label>Display name<input id="displayNameInput" maxlength="60" required placeholder="Your display name"></label><label>Username<input id="usernameInput" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="letters, numbers and underscore"></label><label>Bio<textarea id="bioInput" maxlength="180" placeholder="Tell people a little about yourself"></textarea></label><div id="profileStatus" class="chat-status" role="status"></div><button id="saveProfile" class="primary" type="submit">Save profile</button></form></div><section id="settingsTabContent" class="profile-tab-content" hidden><h3 class="settings-heading">Settings</h3><p class="muted settings-intro">Manage your Barchalor account and app preferences.</p><div class="settings-row"><div><strong>Signed-in account</strong><p id="settingsEmail" class="muted">Your account email</p></div><span>🔐</span></div><div class="settings-row"><div><strong>Appearance</strong><p id="appearanceDescription" class="muted">Choose light or dark mode for Barchalor.</p></div><label class="privacy-switch"><input id="themeModeToggle" type="checkbox" aria-label="Use dark mode"><span id="themeModeLabel">Light</span></label></div><div class="settings-row"><div><strong>Push notifications</strong><p class="muted">Receive alerts on this device for messages, likes, comments, Q Coins and Stage updates.</p></div><label class="privacy-switch"><input id="pushNotificationsToggle" type="checkbox" aria-label="Enable push notifications"><span id="pushNotificationsLabel">Off</span></label></div><p id="pushSettingsStatus" class="muted" role="status" aria-live="polite"></p><div class="settings-row"><div><strong>Private chats</strong><p class="muted">Your conversations are shown in the Private Chat section.</p></div><span>💬</span></div><div class="settings-row"><div><strong>Read Receipts</strong><p class="muted">Let other members know when you have read their messages.</p></div><label class="privacy-switch"><input id="readReceiptsToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Didn't Reply status</strong><p class="muted">Allow a sender to see this status if you read a message and don't reply within 24 hours.</p></div><label class="privacy-switch"><input id="noReplyToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Show my last seen</strong><p class="muted">Let other members see when you were last active.</p></div><label class="privacy-switch"><input id="lastSeenToggle" type="checkbox" checked><span>On</span></label></div><p id="messagePrivacyStatus" class="muted" role="status" aria-live="polite"></p><div class="settings-note">Keep your password private. Barchalor will never ask you to share your password in a chat.</div><button id="logout" class="secondary settings-logout" type="button" onclick="logout()">Log out</button><button id="settingsDoneButton" class="primary settings-done" type="button">Done</button></section></section></div>
 <script>
 
 // DOM helper must be declared before the first event-listener setup.
@@ -1146,9 +1146,10 @@ function closePushPermissionPrompt() { $('pushPermissionModal')?.classList.remov
 function schedulePushPermissionPrompt() {
   if (pushPromptTimer) clearTimeout(pushPromptTimer);
   if (!currentUser) return;
+  if (localStorage.getItem('barchalor_push_enabled') === '0') { closePushPermissionPrompt(); return; }
   // A browser-granted permission is remembered by the browser; do not prompt again.
   if ('Notification' in window && Notification.permission === 'granted') {
-    savePushSubscription().catch(error => console.warn('Push subscription refresh:', error));
+    if(localStorage.getItem('barchalor_push_enabled')!=='0') savePushSubscription().catch(error => console.warn('Push subscription refresh:', error));
     closePushPermissionPrompt();
     return;
   }
@@ -1847,7 +1848,78 @@ function showProfileMenuTab(tab){
   $('profileModal').querySelector('.profile-modal-tabs').scrollIntoView({block:'nearest'});
 }
 $('profileTabButton').addEventListener('click',()=>showProfileMenuTab('profile'));
-$('settingsTabButton').addEventListener('click',()=>showProfileMenuTab('settings'));
+
+// Barchalor appearance preference: saved on this device and applied immediately.
+function barchalorApplyTheme(mode){
+  const dark=mode==='dark';
+  if(dark)document.documentElement.setAttribute('data-barchalor-theme','dark');
+  else document.documentElement.removeAttribute('data-barchalor-theme');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',dark?'#19151a':'#f04455');
+  const toggle=$('themeModeToggle'),label=$('themeModeLabel'),description=$('appearanceDescription');
+  if(toggle)toggle.checked=dark;
+  if(label)label.textContent=dark?'Dark':'Light';
+  if(description)description.textContent=dark?'Dark theme is on.':'Light red and white theme is on.';
+}
+function barchalorSetThemeFromControl(){
+  const mode=$('themeModeToggle').checked?'dark':'light';
+  try{localStorage.setItem('barchalor_theme',mode)}catch(error){console.warn('Could not save appearance preference:',error)}
+  barchalorApplyTheme(mode);
+}
+barchalorApplyTheme(document.documentElement.getAttribute('data-barchalor-theme')==='dark'?'dark':'light');
+$('themeModeToggle')?.addEventListener('change',barchalorSetThemeFromControl);
+
+function syncPushSettingsControl(){
+  const enabled=!!(localStorage.getItem('barchalor_push_enabled')!=='0'&&'Notification'in window&&Notification.permission==='granted');
+  const toggle=$('pushNotificationsToggle'),label=$('pushNotificationsLabel');
+  if(toggle)toggle.checked=enabled;
+  if(label)label.textContent=enabled?'On':'Off';
+}
+async function changeBarchalorPushSetting(enabled){
+  const toggle=$('pushNotificationsToggle'),label=$('pushNotificationsLabel'),status=$('pushSettingsStatus');
+  if(!currentUser)throw new Error('Please sign in again to change notification settings.');
+  if(!enabled){
+    // Remember the opt-out so automatic token refresh never silently re-enables this device.
+    localStorage.setItem('barchalor_push_enabled','0');
+    status.textContent='Turning off notifications on this device…';
+    try{
+      if(firebaseMessaging&&'Notification'in window&&Notification.permission==='granted'){
+        const appBase=new URL('./',window.location.href);
+        const registration=await navigator.serviceWorker.getRegistration(appBase.pathname);
+        if(registration){
+          const token=await firebaseMessaging.getToken({vapidKey:FIREBASE_VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
+          if(token){const {error}=await db.from('push_subscriptions').delete().eq('user_id',currentUser.id).eq('fcm_token',token);if(error)throw error;}
+          await firebaseMessaging.deleteToken();
+        }
+      }
+      status.textContent='Push notifications are off on this device. You can turn them on again anytime.';
+    }catch(error){
+      localStorage.setItem('barchalor_push_enabled','1');
+      throw new Error('Could not fully turn off push notifications: '+(error.message||error));
+    }
+    syncPushSettingsControl();
+    return;
+  }
+  if(!('Notification'in window)||!firebaseMessaging)throw new Error('This browser does not support Barchalor push notifications. Try an updated version of Chrome.');
+  if(Notification.permission==='denied')throw new Error('Notifications are blocked by your browser. Open Site settings → Notifications → Barchalor and choose Allow.');
+  status.textContent='Enabling notifications…';
+  let permission=Notification.permission;
+  if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Notification permission was not granted.');
+  await savePushSubscription();
+  localStorage.setItem('barchalor_push_enabled','1');
+  status.textContent='Push notifications are on for this device.';
+  syncPushSettingsControl();
+}
+$('pushNotificationsToggle')?.addEventListener('change',async()=>{
+  const toggle=$('pushNotificationsToggle'),label=$('pushNotificationsLabel'),status=$('pushSettingsStatus');
+  const requested=toggle.checked;toggle.disabled=true;status.textContent='';
+  try{await changeBarchalorPushSetting(requested)}
+  catch(error){status.textContent=error.message||'Could not update notification settings.';syncPushSettingsControl()}
+  finally{toggle.disabled=false;label.textContent=toggle.checked?'On':'Off'}
+});
+
+$('settingsTabButton').addEventListener('click',()=>{showProfileMenuTab('settings');barchalorApplyTheme(localStorage.getItem('barchalor_theme')==='dark'?'dark':'light');syncPushSettingsControl();});
 $('settingsDoneButton').addEventListener('click',()=> $('profileModal').classList.remove('open'));
 // Profile editor: profile data is stored in the existing public.profiles table.
 $('profileButton').addEventListener('click',()=>{showProfileMenuTab('profile');openProfileEditor()});
@@ -2442,6 +2514,24 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
     </div>
   </section>
 </div>
+
+
+<style id="barchalor-settings-theme-styles">
+.settings-row{background:var(--settings-row-bg,#fffafa)}
+html[data-barchalor-theme="dark"]{color-scheme:dark;--bg:#111217;--white:#1b1c23;--text:#f2edf0;--muted:#b8aeb4;--line:#38323a;--brand-soft:#302027;--settings-row-bg:#1b1c23}
+html[data-barchalor-theme="dark"] body{background:linear-gradient(180deg,#19151a 0,#111217 360px)!important;color:#f2edf0!important}
+html[data-barchalor-theme="dark"] :is(header,#app,.layout,.profile-modal,.profile-card,.composer,.post,.notification-panel,.notification-item,.chat-panel,#chatPanel,.chat-header,.chat-messages,.conversation-item,.member-result,.online-member,.community-person,.chat-main-tab,.settings-row,.settings-note,.profile-modal-tabs,.profile-tab-content,.qcoin-wallet-hero,.qcoin-wallet-rules,.qcoin-buy-options,.qcoin-history,.announcement-card,.push-permission-card,.avatar-crop-dialog){background-color:#1b1c23!important;color:#f2edf0!important;border-color:#39333c!important}
+html[data-barchalor-theme="dark"] :is(.profile-modal .modal-title,.chat-header){background:#1b1c23!important;color:#f2edf0!important}
+html[data-barchalor-theme="dark"] :is(.profile-card,.settings-note,.chat-header,.chat-messages,.chat-main-tab,.conversation-item:hover,.member-result:hover,.online-member:hover,.community-person){background:#24212a!important}
+html[data-barchalor-theme="dark"] :is(input,textarea,select,.chat-search-row input,.chat-compose textarea,.profile-form input,.profile-form textarea){background:#24232b!important;color:#f5eff2!important;border-color:#49404a!important}
+html[data-barchalor-theme="dark"] :is(.muted,.settings-row p,.settings-intro,.bio-text,.chat-empty,.notification-empty){color:#b8aeb8!important}
+html[data-barchalor-theme="dark"] :is(.secondary,.profile-trigger,.notification-button,.friend-action,.profile-tab,.icon-close,.modal-back-button){background:#30232b!important;color:#ff9aaa!important;border-color:#58333e!important}
+html[data-barchalor-theme="dark"] .profile-tab.active{background:#df3153!important;color:#fff!important}
+html[data-barchalor-theme="dark"] .notification-item.unread{background:#33232b!important}
+html[data-barchalor-theme="dark"] .bubble:not(.mine){background:#292630!important;color:#f4edf0!important}
+html[data-barchalor-theme="dark"] .settings-row{border-color:#39333c!important}
+html[data-barchalor-theme="dark"] .theme-chip{background:#35242c!important;color:#ff9aaa!important}
+</style>
 
 </body></html>
 
