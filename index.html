@@ -699,7 +699,7 @@ button:disabled{filter:saturate(.65)}
 @media(prefers-reduced-motion:reduce){.post{transition:none!important}}
 
 </style>
-<style id="barchalor-22-onboarding">#authChoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}#authChoice button{min-height:48px}#authForm[hidden],#signupWizard[hidden],#passwordSetup[hidden],.signup-step[hidden]{display:none!important}.signup-progress{font-size:13px;font-weight:800;color:#c62845;margin:4px 0 12px}.signup-step input{display:block;width:100%;padding:14px;margin:8px 0;border:1px solid #eadde0;border-radius:12px}.signup-step button{margin-top:10px;min-width:105px}.signup-hint{font-size:12px;color:#71676a;line-height:1.5;margin:7px 0 12px}.signup-label{display:block;font-weight:700;margin:10px 0 4px}#passwordSetup h2{font-size:21px;color:#c62845}#passwordSetup p{font-size:13px;line-height:1.5;margin:8px 0 14px}#passwordSetup .password-field{margin:10px 0}#passwordSetup .password-field input{width:100%;padding:13px 70px 13px 13px;border:1px solid #eadde0;border-radius:10px}#passwordSetup #finishSignup{width:100%;margin-top:12px}.modal-nav-actions{display:flex;gap:8px;align-items:center}.modal-back-button{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 14px!important;border:0!important;border-radius:12px!important;background:#ffe9ed!important;color:#b51e3d!important;font-weight:800!important;white-space:nowrap;z-index:100!important}.profile-modal .modal-title{position:sticky;top:-16px;z-index:8;background:#fff;padding:10px 0;margin-top:-10px}.profile-modal{padding-top:18px!important}@media(max-width:600px){.modal-back-button{min-height:44px;padding:10px 13px!important;font-size:14px}.profile-modal .modal-title{top:-16px}.signup-step button{min-height:45px}} </style>
+<style id="barchalor-22-onboarding">#authChoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}#authChoice button{min-height:48px}#authForm[hidden],#signupWizard[hidden],#passwordSetup[hidden],#switchMode[hidden],.signup-step[hidden]{display:none!important}.signup-progress{font-size:13px;font-weight:800;color:#c62845;margin:4px 0 12px}.signup-step input{display:block;width:100%;padding:14px;margin:8px 0;border:1px solid #eadde0;border-radius:12px}.signup-step button{margin-top:10px;min-width:105px}.signup-hint{font-size:12px;color:#71676a;line-height:1.5;margin:7px 0 12px}.signup-label{display:block;font-weight:700;margin:10px 0 4px}#passwordSetup h2{font-size:21px;color:#c62845}#passwordSetup p{font-size:13px;line-height:1.5;margin:8px 0 14px}#passwordSetup .password-field{margin:10px 0}#passwordSetup .password-field input{width:100%;padding:13px 70px 13px 13px;border:1px solid #eadde0;border-radius:10px}#passwordSetup #finishSignup{width:100%;margin-top:12px}.modal-nav-actions{display:flex;gap:8px;align-items:center}.modal-back-button{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 14px!important;border:0!important;border-radius:12px!important;background:#ffe9ed!important;color:#b51e3d!important;font-weight:800!important;white-space:nowrap;z-index:100!important}.profile-modal .modal-title{position:sticky;top:-16px;z-index:8;background:#fff;padding:10px 0;margin-top:-10px}.profile-modal{padding-top:18px!important}@media(max-width:600px){.modal-back-button{min-height:44px;padding:10px 13px!important;font-size:14px}.profile-modal .modal-title{top:-16px}.signup-step button{min-height:45px}} </style>
 <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.8.js"></script>
 
 <meta name="description" content="Connect, share and meet new people on Barchalor.">
@@ -742,6 +742,47 @@ button:disabled{filter:saturate(.65)}
 </div>
 <div id="passwordSetup" hidden><h2>Create your password</h2><p>Verify your email successfully? Create a password to finish joining Barchalor.</p><div class="password-field"><input id="newPassword" type="password" minlength="8" placeholder="Create password" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div><div class="password-field"><input id="confirmPassword" type="password" minlength="8" placeholder="Confirm password" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div><button id="finishSignup" class="primary" type="button">Create account</button></div>
 <span class="switch" id="switchMode" hidden>Back to Log In</span><div id="status" role="status" aria-live="polite"></div></section>
+<script id="barchalor-auth-screen-controller">
+(function () {
+  const byId = id => document.getElementById(id);
+  const auth = byId('auth');
+  if (!auth || auth.dataset.screenControllerReady === 'yes') return;
+  auth.dataset.screenControllerReady = 'yes';
+
+  function showPanel(mode) {
+    byId('authChoice').hidden = mode !== 'choice';
+    byId('authForm').hidden = mode !== 'login';
+    byId('signupWizard').hidden = mode !== 'signup';
+    byId('passwordSetup').hidden = mode !== 'password';
+    byId('switchMode').hidden = mode === 'password' || mode === 'choice';
+  }
+
+  byId('showLogin').addEventListener('click', function () {
+    showPanel('login');
+    const email = byId('email');
+    if (email) email.focus();
+  });
+
+  byId('showSignup').addEventListener('click', function () {
+    document.querySelectorAll('.signup-step').forEach(step => {
+      step.hidden = Number(step.dataset.step) !== 1;
+    });
+    const progress = byId('signupProgress');
+    if (progress) progress.textContent = 'Step 1 of 3';
+    showPanel('signup');
+  });
+
+  byId('switchMode').addEventListener('click', function () {
+    if (!byId('authForm').hidden) {
+      showPanel('choice');
+      if (byId('status')) byId('status').textContent = '';
+    } else {
+      showPanel('login');
+      if (byId('status')) byId('status').textContent = '';
+    }
+  });
+})();
+</script>
 <section id="app"><nav id="quickChatNav" aria-label="Main navigation"><button id="feedNavButton" type="button" aria-label="Home feed" title="Home feed"><span class="quick-nav-icon" aria-hidden="true">⌂</span><span class="quick-nav-label">Home</span></button><button id="privateChatNavButton" type="button" aria-label="Private chat and find people" title="Private chat and find people"><span class="quick-nav-icon quick-nav-chat" aria-hidden="true">☷</span><span id="chatNavUnreadBadge" class="chat-nav-unread" hidden>0</span><span class="quick-nav-label">Chat</span></button><button id="stageNavButton" type="button" aria-label="Stage" title="Stage"><span class="quick-nav-icon" aria-hidden="true">♩</span><span class="quick-nav-label">Stage</span></button></nav><div class="layout"><aside class="panel left-panel"><section class="qcoin-sidebar-card"><div class="qcoin-card-top"><span>🪙 Q COIN WALLET</span><span class="qcoin-status-dot">●</span></div><div class="qcoin-sidebar-balance" id="qcoinSidebarBalance">— Q</div><div class="qcoin-sidebar-caption">Your Barchalor balance</div><button type="button" class="primary qcoin-wallet-action" id="qcoinSidebarOpen">Open wallet</button></section><h3>🌍 Your community</h3><p class="muted">Meet people, share your thoughts and join the conversation.</p><p class="muted" style="margin-top:12px">Use member search to start a private conversation.</p><h3 style="margin-top:20px">🟢 Members online</h3><div id="onlineMembers" class="online-list"><p class="muted">Connecting…</p></div></aside><main>
 
 <div class="composer"><h3 style="margin-bottom:12px">Create a post</h3><form id="postForm"><textarea id="postText" maxlength="5000" placeholder="What's on your mind? (optional if you add a photo)"></textarea><div class="upload-row"><label for="postImage"><strong>📷 Add a photo</strong></label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Maximum 5 MB</span></div><div id="previewWrap" class="preview-wrap"><img id="imagePreview" alt="Selected image preview"><button id="removeImage" type="button" class="secondary">Remove photo</button></div><button id="postButton" class="primary" type="submit">Publish post</button></form></div><div id="feedStatus">Loading posts...</div><div id="feed"></div><section id="chatPanel"><div class="chat-page-heading"><button type="button" id="backToFeedButton" class="secondary">← Feed</button><h3>Private messages</h3></div><div class="chat-main-tabs" role="tablist" aria-label="Chat sections"><button type="button" id="chatsTabButton" class="chat-main-tab active" aria-selected="true">💬 Chats</button><button type="button" id="communityTabButton" class="chat-main-tab" aria-selected="false">🌍 My Community</button></div><div id="chatDirectoryPanel"><div class="chat-search-row"><input id="memberSearch" type="search" placeholder="Find members by name or username" maxlength="60" autocomplete="off"><button id="searchButton" class="primary" type="button">Search</button></div><div id="chatStatus" class="chat-status" aria-live="polite">Search for a member to add as a friend.</div><div id="memberResults" class="member-results"></div><h4 style="margin-top:15px">Your conversations</h4><div id="conversationList" class="conversation-list"></div></div><div id="myCommunityPanel" hidden><div class="community-section"><h4>📨 Friend requests</h4><div id="incomingFriendRequests" class="community-list"><div class="chat-empty">Loading friend requests…</div></div></div><div class="community-section"><h4>✨ People Barchalor suggests</h4><p class="muted">Discover members you may like to connect with.</p><div id="friendSuggestions" class="community-list"><div class="chat-empty">Loading suggestions…</div></div></div></div><div id="chatWindow" class="chat-window" hidden><div id="chatHeader" class="chat-header"></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div id="typingIndicator" class="chat-typing-indicator" aria-live="polite" hidden></div><form id="chatForm" class="chat-compose"><textarea id="chatText" maxlength="4000" placeholder="Write a private message..."></textarea><div class="chat-compose-bottom"><label for="chatImage">📷 Photo</label><input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="muted">Max 5 MB</span><button id="sendChatButton" class="primary" type="submit">Send</button></div></form></div></section>
@@ -865,6 +906,9 @@ Thank you for believing in us.</div><div class="announcement-footer"><button id=
 <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><section class="profile-modal"><div class="modal-title"><h2 id="profileModalTitle">My profile</h2><div class="modal-nav-actions"><button id="profileBackButton" class="modal-back-button" type="button">← Back</button><button id="closeProfile" class="icon-close" type="button" aria-label="Close">✕</button></div></div><div class="profile-modal-tabs" role="tablist" aria-label="Profile menu"><button type="button" id="profileTabButton" class="profile-tab active" role="tab" aria-selected="true">👤 Profile</button><button type="button" id="settingsTabButton" class="profile-tab" role="tab" aria-selected="false">⚙️ Settings</button></div><div id="profileTabContent" class="profile-tab-content"><div class="profile-card"><div id="profileAvatarPreview" class="avatar profile-big">?</div><div><strong id="profilePreviewName">Your name</strong><div id="profilePreviewUsername" class="muted">@username</div><div id="profilePreviewBio" class="bio-text">Add a short bio about yourself.</div></div></div><form id="profileForm" class="profile-form"><label>Profile picture<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="muted">JPG, PNG, WEBP or GIF; maximum 5 MB.</div><button id="removeAvatar" class="secondary" type="button">Remove profile picture</button><label>Display name<input id="displayNameInput" maxlength="60" required placeholder="Your display name"></label><label>Username<input id="usernameInput" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="letters, numbers and underscore"></label><label>Bio<textarea id="bioInput" maxlength="180" placeholder="Tell people a little about yourself"></textarea></label><div id="profileStatus" class="chat-status" role="status"></div><button id="saveProfile" class="primary" type="submit">Save profile</button></form></div><section id="settingsTabContent" class="profile-tab-content" hidden><h3 class="settings-heading">Settings</h3><p class="muted settings-intro">Manage your Barchalor account and app preferences.</p><div class="settings-row"><div><strong>Signed-in account</strong><p id="settingsEmail" class="muted">Your account email</p></div><span>🔐</span></div><div class="settings-row"><div><strong>Appearance</strong><p class="muted">Light red and white theme</p></div><span class="theme-chip">Light</span></div><div class="settings-row"><div><strong>Private chats</strong><p class="muted">Your conversations are shown in the Private Chat section.</p></div><span>💬</span></div><div class="settings-row"><div><strong>Read Receipts</strong><p class="muted">Let other members know when you have read their messages.</p></div><label class="privacy-switch"><input id="readReceiptsToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Didn't Reply status</strong><p class="muted">Allow a sender to see this status if you read a message and don't reply within 24 hours.</p></div><label class="privacy-switch"><input id="noReplyToggle" type="checkbox" checked><span>On</span></label></div><div class="settings-row"><div><strong>Show my last seen</strong><p class="muted">Let other members see when you were last active.</p></div><label class="privacy-switch"><input id="lastSeenToggle" type="checkbox" checked><span>On</span></label></div><p id="messagePrivacyStatus" class="muted" role="status" aria-live="polite"></p><div class="settings-note">Keep your password private. Barchalor will never ask you to share your password in a chat.</div><button id="logout" class="secondary settings-logout" type="button" onclick="logout()">Log out</button><button id="settingsDoneButton" class="primary settings-done" type="button">Done</button></section></section></div>
 <script>
 
+// DOM helper must be declared before the first event-listener setup.
+const $ = id => document.getElementById(id);
+
 // Return from an individual conversation to the private-message directory.
 function returnToConversationList(){
   stopMessageRealtime();
@@ -973,7 +1017,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "404904480968",
   appId: "1:404904480968:web:f53c8182ee4202dc8795fd"
 };
-const $ = id => document.getElementById(id);
+
 const FIREBASE_VAPID_PUBLIC_KEY = "BE8dI1SJLLD8l_pwQdsuwP-0JzW0lXonUuVQIWSWucoLsZU6IZ1weKG_1WCgAQnLQWCleMpBBB_0ovDzPLn05rs";
 let firebaseMessaging = null;
 try {
@@ -1124,9 +1168,9 @@ function updateAvatarPresence(){document.querySelectorAll('.avatar').forEach(el=
 let authMode='login',signupData=null,signupStep=1,usernameCheckTimer=null;
 function showAuthPanel(which){$('authChoice').hidden=which!=='choice';$('authForm').hidden=which!=='login';$('signupWizard').hidden=which!=='signup';$('passwordSetup').hidden=which!=='password';$('switchMode').hidden=which==='password'||which==='choice';}
 function renderSignupStep(){document.querySelectorAll('.signup-step').forEach(el=>el.hidden=Number(el.dataset.step)!==signupStep);$('signupProgress').textContent='Step '+signupStep+' of 3';}
-$('showLogin').addEventListener('click',()=>{authMode='login';showAuthPanel('login');$('email').focus()});
-$('showSignup').addEventListener('click',()=>{authMode='signup';signupStep=1;renderSignupStep();showAuthPanel('signup')});
-$('switchMode').addEventListener('click',()=>{if(!$('authForm').hidden){showAuthPanel('choice');showStatus('')}else{showAuthPanel('login');showStatus('')}});
+
+
+
 $('togglePassword').addEventListener('click',()=>{const input=$('password'),show=input.type==='password';input.type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-pressed',String(show))});
 document.querySelectorAll('[data-toggle]').forEach(btn=>btn.addEventListener('click',()=>{const input=$(btn.dataset.toggle),show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Hide':'Show'}));
 $('signupNext1').addEventListener('click',async()=>{const first=$('signupFirstName').value.trim(),username=$('signupUsername').value.trim().toLowerCase();if(!first)return showStatus('Enter your first name.',true);if(!/^[a-z0-9_]{3,24}$/.test(username))return showStatus('Username must be 3–24 letters, numbers or underscores.',true);$('signupNext1').disabled=true;$('usernameStatus').textContent='Checking username…';try{const {data,error}=await db.from('profiles').select('id').eq('username',username).maybeSingle();if(error)throw error;if(data){$('usernameStatus').textContent='That username is already taken. Please choose another.';return}signupData={first_name:first,username};signupStep=2;renderSignupStep();showStatus('')}catch(e){showStatus('Could not check username: '+e.message,true)}finally{$('signupNext1').disabled=false}});
