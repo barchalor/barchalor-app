@@ -1091,7 +1091,7 @@ async function sendPushForEvent(eventType, eventId) {
     }
 
     console.log('Calling Supabase notification function:', eventType, eventId);
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/send-push-notification`, {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/dynamic-endpoint`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
