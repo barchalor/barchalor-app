@@ -775,6 +775,22 @@ button:disabled{filter:saturate(.65)}
 </style>
 
 <style id="barchalor-privacy-policy-styles">.policy-consent{margin:12px 0;padding:10px 12px;border:1px solid #f0d9de;border-radius:12px;background:#fff7f8;color:#5c3b43;font-size:13px;line-height:1.45}.policy-consent label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:9px;width:100%;}.policy-consent input{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-width:18px;margin:1px 0 0;accent-color:#d52c48;flex:none}.policy-consent label span{display:block;min-width:0;overflow-wrap:anywhere}.policy-consent .policy-open-link{font-size:inherit;line-height:inherit}.policy-open-link{border:0;background:transparent;color:#c62845;text-decoration:underline;font-weight:800;padding:0;display:inline}.privacy-policy-content{color:#3e3438;line-height:1.65;font-size:14px}.privacy-policy-content h3{color:#c62845;margin:20px 0 7px;font-size:16px}.privacy-policy-content p{margin:8px 0}.privacy-policy-content ul{padding-left:21px}.privacy-policy-content li{margin:6px 0}#barchalorPrivacyPoliciesModal .profile-modal{background:#fff}#barchalorPrivacyPoliciesModal .modal-title{position:sticky;top:-18px;z-index:5;background:#fff;padding:10px 0}#barchalorPrivacyPoliciesModal .icon-close{position:static;flex:0 0 auto}</style>
+
+<style id="barchalor-christmas-qcoin-styles">
+#christmasQcoinModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(35,12,18,.78)}
+#christmasQcoinModal.open{display:flex}
+#christmasQcoinModal .christmas-card{position:relative;width:min(440px,100%);max-height:90dvh;overflow:auto;background:#fff;border:2px solid #d52c48;border-radius:22px;box-shadow:0 22px 70px #0005;text-align:center;padding:25px 22px 22px;color:#38252b}
+#christmasQcoinModal .christmas-lights{font-size:24px;letter-spacing:5px;margin-bottom:8px}
+#christmasQcoinModal h2{font-size:24px;line-height:1.2;color:#c62845;margin:8px 0 12px}
+#christmasQcoinModal .christmas-gift{font-size:48px;margin:8px 0}
+#christmasQcoinModal .christmas-amount{font-size:38px;font-weight:900;color:#b91c3a;margin:4px 0}
+#christmasQcoinModal p{line-height:1.55;margin:10px 0 16px}
+#christmasQcoinModal .christmas-claim{width:100%;border:0;border-radius:13px;background:#d52c48;color:#fff;font-weight:900;font-size:16px;padding:14px 12px}
+#christmasQcoinModal .christmas-claim:disabled{opacity:.6}
+#christmasQcoinModal .christmas-later{margin-top:10px;border:0;background:transparent;color:#7b6269;text-decoration:underline;padding:9px 12px}
+#christmasQcoinModal .christmas-note{font-size:11px;color:#8b737a;margin:10px 0 0}
+</style>
+
 </head>
 <body>
 <div id="barchalorSplash" role="status" aria-label="Barchalor is loading">
@@ -1353,6 +1369,44 @@ $('barchalorInstallNow')?.addEventListener('click',async()=>{
 $('barchalorInstallLater')?.addEventListener('click',()=>{localStorage.setItem('barchalor_install_dismissed','1');$('barchalorInstallModal').classList.remove('open')});
 $('barchalorInstallModal')?.addEventListener('click',event=>{if(event.target===$('barchalorInstallModal')){$('barchalorInstallModal').classList.remove('open');localStorage.setItem('barchalor_install_dismissed','1')}});
 
+
+// Christmas 2026 Q Coin giveaway. Supabase decides eligibility and enforces one claim per member.
+let christmasQcoinRetryTimer=null;
+function closeChristmasQcoinPopup(){const modal=document.getElementById('christmasQcoinModal');if(modal)modal.classList.remove('open');}
+async function checkChristmasQcoinGiveaway(){
+  if(!currentUser)return;
+  try{
+    const {data,error}=await db.rpc('get_christmas_2026_qcoin_status');
+    if(error)throw error;
+    if(data?.eligible){const modal=document.getElementById('christmasQcoinModal');if(modal)modal.classList.add('open');}
+    else closeChristmasQcoinPopup();
+  }catch(error){console.warn('Christmas Q Coin eligibility check failed:',error.message);}
+}
+async function claimChristmasQcoinReward(){
+  const button=document.getElementById('christmasQcoinClaim');
+  if(!currentUser||!button||button.disabled)return;
+  button.disabled=true;button.textContent='Claiming your gift…';
+  try{
+    const {data,error}=await db.rpc('claim_christmas_2026_qcoins');
+    if(error)throw error;
+    if(data?.success!==true)throw new Error(data?.message||'The Christmas reward is not available right now.');
+    closeChristmasQcoinPopup();
+    await loadQCoinWallet();
+    alert(data.already_claimed?'Your Christmas 20 Q Coins have already been claimed.':'Merry Christmas! 20 Q Coins have been added to your wallet. ❤️');
+  }catch(error){
+    alert(error.message||'Could not claim your Christmas Q Coins. Please try again.');
+    button.disabled=false;button.textContent='Claim My 20 Q Coins';
+    return;
+  }
+  button.disabled=false;button.textContent='Claim My 20 Q Coins';
+}
+document.getElementById('christmasQcoinClaim')?.addEventListener('click',claimChristmasQcoinReward);
+document.getElementById('christmasQcoinLater')?.addEventListener('click',()=>{
+  closeChristmasQcoinPopup();
+  if(christmasQcoinRetryTimer)clearTimeout(christmasQcoinRetryTimer);
+  christmasQcoinRetryTimer=setTimeout(()=>{if(currentUser)checkChristmasQcoinGiveaway();},60000);
+});
+
 let initialisePromise=null;
 async function initialise(){
   if(barchalorPolicyAcceptanceInProgress)return;
@@ -1370,6 +1424,7 @@ async function initialise(){
     try{await refreshBlockedMemberIds()}catch(error){console.warn('Member block settings could not be loaded:',error.message)}
     const pendingMeta=user.user_metadata||{};
     if(pendingMeta.barchalor_pending_signup===true){$('app').style.display='none';$('auth').style.display='block';showAuthPanel('password');$('passwordSetup').querySelector('h2').textContent='Create your password';showStatus('Email verified. Create and confirm your password, then accept Privacy & Policies to finish joining.');return;}
+    await checkChristmasQcoinGiveaway();
     // Existing accounts sign in normally. New accounts must accept during signup before completion.
     // Show the bell immediately after confirming a signed-in user, before feed/profile requests.
     $('notificationWrap').style.display='inline-block';$('qcoinOpenButton').style.display='inline-flex';
@@ -2173,7 +2228,7 @@ async function startPresence(){
 }
 
 async function loadOnlineMembers(){const box=$('onlineMembers');if(!box||!currentUser)return;box.replaceChildren();const ids=[...onlineUserIds].filter(id=>id!==currentUser.id&&!isMemberBlocked(id));if(!ids.length){const p=document.createElement('p');p.className='muted';p.textContent='No other members are online right now.';box.append(p);return}const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio').in('id',ids).limit(20);if(error){box.textContent='Online list unavailable.';return}for(const person of data||[]){const b=document.createElement('button');b.type='button';b.className='online-member';const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username;const sub=document.createElement('span');sub.innerHTML='<i class="status-dot"></i>Online';meta.append(name,sub);b.append(av,meta);b.addEventListener('click',()=>startChat(person));box.append(b)}const right=$('onlineMembersRight');if(right){right.replaceChildren();const rows=box.querySelectorAll('.online-member');rows.forEach(row=>right.append(row.cloneNode(true)));right.querySelectorAll('.online-member').forEach((row,index)=>row.addEventListener('click',()=>{const person=(data||[])[index];if(person)startChat(person)}))}}
-async function logout(){if(lastSeenHeartbeatTimer){clearInterval(lastSeenHeartbeatTimer);lastSeenHeartbeatTimer=null}if(currentUser){try{await db.rpc('barchalor_update_last_seen')}catch(e){console.warn('Last-seen logout update:',e.message)}}stopMessageRealtime();stopPostRealtime();stopNotificationRealtime();notificationItems=[];if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null}if(presenceChannels.length){await Promise.all(presenceChannels.map(ch=>db.removeChannel(ch).catch(()=>{})));presenceChannels=[]}onlineUserIds.clear();blockedMemberIds.clear();myBlockedMemberIds.clear();const {error}=await db.auth.signOut();if(error){alert('Logout failed: '+error.message);return}currentUser=null;activeConversationId=null;activeOtherUser=null;$('app').style.display='none';$('auth').style.display='block';$('logout').style.display='none';$('account').textContent='';$('profileButton').style.display='none';$('qcoinOpenButton').style.display='none';$('notificationWrap').style.display='none';showStatus('You have logged out.')}
+async function logout(){if(lastSeenHeartbeatTimer){clearInterval(lastSeenHeartbeatTimer);lastSeenHeartbeatTimer=null}if(currentUser){try{await db.rpc('barchalor_update_last_seen')}catch(e){console.warn('Last-seen logout update:',e.message)}}stopMessageRealtime();stopPostRealtime();stopNotificationRealtime();notificationItems=[];if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null}if(presenceChannels.length){await Promise.all(presenceChannels.map(ch=>db.removeChannel(ch).catch(()=>{})));presenceChannels=[]}onlineUserIds.clear();blockedMemberIds.clear();myBlockedMemberIds.clear();const {error}=await db.auth.signOut();if(error){alert('Logout failed: '+error.message);return}currentUser=null;if(christmasQcoinRetryTimer){clearTimeout(christmasQcoinRetryTimer);christmasQcoinRetryTimer=null}closeChristmasQcoinPopup();activeConversationId=null;activeOtherUser=null;$('app').style.display='none';$('auth').style.display='block';$('logout').style.display='none';$('account').textContent='';$('profileButton').style.display='none';$('qcoinOpenButton').style.display='none';$('notificationWrap').style.display='none';showStatus('You have logged out.')}
 db.auth.onAuthStateChange((event,session)=>{if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session)setTimeout(()=>initialise(),0);if(event==='SIGNED_OUT'){stopMessageRealtime();stopPostRealtime();stopNotificationRealtime();$('notificationWrap').style.display='none'}});
 initialise();setInterval(()=>{if(currentUser&&!busy){loadConversations();if(activeConversationId)loadActiveMessages()}},30000);
 </script>
@@ -2684,6 +2739,20 @@ html[data-barchalor-theme="dark"] .bubble:not(.mine){background:#292630!importan
 html[data-barchalor-theme="dark"] .settings-row{border-color:#39333c!important}
 html[data-barchalor-theme="dark"] .theme-chip{background:#35242c!important;color:#ff9aaa!important}
 </style>
+
+
+<div id="christmasQcoinModal" role="dialog" aria-modal="true" aria-labelledby="christmasQcoinTitle">
+  <section class="christmas-card">
+    <div class="christmas-lights" aria-hidden="true">🎄 ✨ 🎄</div>
+    <div class="christmas-gift" aria-hidden="true">🎁</div>
+    <h2 id="christmasQcoinTitle">Merry Christmas, Barchalor Family!</h2>
+    <div class="christmas-amount">20 Q Coins</div>
+    <p>Celebrate Christmas with us! Your gift of 20 Q Coins is waiting. Tap below to claim your Christmas reward.</p>
+    <button id="christmasQcoinClaim" class="christmas-claim" type="button">Claim My 20 Q Coins</button>
+    <button id="christmasQcoinLater" class="christmas-later" type="button">Maybe later</button>
+    <div class="christmas-note">One Christmas gift per member · 25 December 2026 (Nigeria time)</div>
+  </section>
+</div>
 
 </body></html>
 
