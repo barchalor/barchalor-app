@@ -694,6 +694,15 @@ header .logo::after{content:"✦ ❄ ✦";position:absolute;left:calc(100% + 8px
 .facebook-composer #removeImage{font-size:12px;padding:7px 10px}
 @media(max-width:480px){.facebook-composer{padding:13px!important}.composer-avatar{width:39px;height:39px;flex-basis:39px}.facebook-composer #postText{font-size:15px!important;padding:13px 15px!important}.composer-photo-hint{display:none}.facebook-composer .composer-action-row{justify-content:space-between}.facebook-composer .composer-action-row .primary{margin-left:auto!important}}
 
+
+/* Message reactions */
+.barchalor-reaction-picker{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 0 13px;margin:0 0 10px;border-bottom:1px solid #eee5e8;flex-wrap:wrap}
+.barchalor-reaction-picker button{border:0;background:#f7f5f6;border-radius:999px;min-width:42px;height:44px;font-size:27px;line-height:1;cursor:pointer;padding:4px 8px}
+.barchalor-reaction-picker button:active{transform:scale(.92)}
+.barchalor-reaction-more{font-size:22px!important;font-weight:800}
+.bubble-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.bubble-reaction{border:1px solid #eadde1;background:#fff;border-radius:14px;padding:2px 7px;font-size:13px;line-height:20px}
+.bubble-reaction.mine{border-color:#e83e5c;background:#fff0f3}
 </style>
 
 <style id="barchalor-splash-styles">
@@ -1925,7 +1934,7 @@ function openBarchalorDeleteMenu(title,description,actions){
   const descEl=document.getElementById('barchalorDeleteDescription');
   const list=document.getElementById('barchalorDeleteActions');
   if(!modal||!list)return;
-  titleEl.textContent=title;descEl.textContent=description||'';list.replaceChildren();
+  titleEl.textContent=title;descEl.textContent=description||'';list.replaceChildren();const reactionPicker=document.getElementById('barchalorReactionPicker');if(reactionPicker){reactionPicker.hidden=true;reactionPicker.replaceChildren()}
   actions.forEach(action=>{
     const button=document.createElement('button');
     button.type='button';button.textContent=action.label;
@@ -2074,12 +2083,30 @@ async function deleteChatMessage(message){
  if(message.sender_id===currentUser.id)actions.push({label:'🗑️ Delete for everyone',danger:true,run:async()=>{if(!await confirmBarchalorDelete('Delete for everyone?','This removes your message for all participants. This cannot be undone.'))return;const {error}=await db.rpc('barchalor_delete_message_for_everyone',{p_message_id:message.id});if(error)alert('Could not delete message for everyone: '+error.message);else await loadActiveMessages()}});
  openBarchalorDeleteMenu('Delete message','Choose who should no longer see this message.',actions);
 }
+const BARCHALOR_QUICK_REACTIONS=['❤️','😂','😮','😢','😡','👍'];
+async function setChatMessageReaction(message,emoji){
+ if(!currentUser||!message?.id)return;
+ try{
+  const {data:existing,error:readError}=await db.from('barchalor_message_reactions').select('reaction').eq('message_id',message.id).eq('user_id',currentUser.id).maybeSingle();
+  if(readError)throw readError;
+  if(existing?.reaction===emoji){const {error}=await db.from('barchalor_message_reactions').delete().eq('message_id',message.id).eq('user_id',currentUser.id);if(error)throw error}
+  else{const {error}=await db.from('barchalor_message_reactions').upsert({message_id:message.id,user_id:currentUser.id,reaction:emoji},{onConflict:'message_id,user_id'});if(error)throw error}
+  await loadActiveMessages();
+ }catch(error){alert('Could not save reaction: '+error.message+' If this is the first time using reactions, run the message-reactions SQL setup supplied with this update.')}
+}
+function showChatReactionPicker(message){
+ const picker=document.getElementById('barchalorReactionPicker');if(!picker)return;
+ picker.replaceChildren();picker.hidden=false;
+ BARCHALOR_QUICK_REACTIONS.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','React '+emoji);b.addEventListener('click',async()=>{closeBarchalorDeleteMenu();await setChatMessageReaction(message,emoji)});picker.append(b)});
+ const more=document.createElement('button');more.type='button';more.className='barchalor-reaction-more';more.textContent='+';more.setAttribute('aria-label','More reactions');more.addEventListener('click',()=>{const choices=['🥰','🔥','👏','🙏','🎉','💯','😎','🤔','🙌','😔','😍','🤣'];const choice=prompt('Choose a reaction:\n'+choices.join(' '));if(choice&&[...choice].length<=4) {closeBarchalorDeleteMenu();setChatMessageReaction(message,choice)}});picker.append(more);
+}
 async function loadActiveMessages(){
  if(!activeConversationId||refreshingMessages)return;
  refreshingMessages=true;const box=$('chatMessages');const wasNearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
  const {data:messages,error}=await db.from('messages').select('id,conversation_id,sender_id,content,image_url,created_at,read_at,deleted_for_everyone_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(200);
  if(error){box.replaceChildren();const msg=document.createElement('div');msg.className='chat-empty';msg.textContent='Could not load messages: '+error.message;box.append(msg);refreshingMessages=false;return}
  const {data:deletedForMeRows,error:deletedForMeError}=await db.from('barchalor_deleted_messages').select('message_id').eq('user_id',currentUser.id);if(deletedForMeError)console.warn('Could not load your deleted-message list:',deletedForMeError.message);const deletedForMe=new Set((deletedForMeRows||[]).map(x=>String(x.message_id)));
+ const visibleMessageIds=(messages||[]).filter(x=>!deletedForMe.has(String(x.id))).map(x=>x.id);let reactionRows=[];if(visibleMessageIds.length){const {data:rows,error:reactionError}=await db.from('barchalor_message_reactions').select('message_id,user_id,reaction').in('message_id',visibleMessageIds);if(reactionError)console.warn('Message reactions could not be loaded:',reactionError.message);else reactionRows=rows||[]}
  let noReplyMessageIds=new Set();const {data:noReplyRows,error:noReplyError}=await db.from('barchalor_no_reply_tracking').select('message_id').eq('conversation_id',activeConversationId).eq('sender_id',currentUser.id).eq('status','pending').lte('expires_at',new Date().toISOString());
  if(!noReplyError)noReplyMessageIds=new Set((noReplyRows||[]).map(r=>String(r.message_id)));else console.warn('Could not load no-reply statuses:',noReplyError.message);
  box.replaceChildren();if(!messages?.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent='This is the beginning of your conversation. Say hello!';box.append(empty)}
@@ -2093,12 +2120,13 @@ async function loadActiveMessages(){
   if(parsed.content){const shareMatch=String(parsed.content).match(/^\[BARCHALOR_POST_SHARE:([^\]]+)\]$/);if(shareMatch){const preview=document.createElement('button');preview.type='button';preview.className='barchalor-shared-post';preview.innerHTML='<strong>↗ Shared a Barchalor post</strong><span>Tap to view the original post</span>';preview.addEventListener('click',()=>openSharedPostFromChat(shareMatch[1]));bubble.append(preview);loadSharedPostPreview(preview,shareMatch[1])}else{const text=document.createElement('div');text.textContent=parsed.content;bubble.append(text)}}
   const time=document.createElement('span');time.className='bubble-time';time.textContent=niceTime(m.created_at);bubble.append(time);
   if(m.sender_id===currentUser.id){const receipt=document.createElement('span');receipt.className='bubble-read'+(m.read_at?' seen':'');receipt.textContent=m.read_at?'✓✓ Seen':'✓ Sent';bubble.append(receipt);if(noReplyMessageIds.has(String(m.id))){const ignored=document.createElement('span');ignored.className='bubble-read';ignored.textContent=' · Didn’t Reply';ignored.style.color='#c93b4b';bubble.append(ignored)}}
+  const messageReactions=reactionRows.filter(r=>String(r.message_id)===String(m.id));if(messageReactions.length){const counts=new Map();for(const r of messageReactions){const item=counts.get(r.reaction)||{count:0,mine:false};item.count++;if(r.user_id===currentUser.id)item.mine=true;counts.set(r.reaction,item)}const reactionBar=document.createElement('div');reactionBar.className='bubble-reactions';for(const [emoji,item] of counts){const chip=document.createElement('button');chip.type='button';chip.className='bubble-reaction'+(item.mine?' mine':'');chip.textContent=emoji+' '+item.count;chip.addEventListener('click',()=>setChatMessageReaction(m,emoji));reactionBar.append(chip)}bubble.append(reactionBar)}
   let pressTimer=null,longPressed=false,startX=0,startY=0;
   const showMessageActions=()=>{longPressed=true;openBarchalorDeleteMenu('Message options','React or choose an action for this message.',[
    {label:'↩ Reply',run:async()=>beginChatReply(m,bubble)},
    {label:'↗ Forward',run:async()=>forwardChatMessage(m)},
    {label:'🗑️ Delete',danger:true,run:async()=>deleteChatMessage(m)}
-  ])};
+  ]);showChatReactionPicker(m)};
   bubble.addEventListener('contextmenu',e=>{e.preventDefault();showMessageActions()});
   bubble.addEventListener('pointerdown',e=>{longPressed=false;startX=e.clientX;startY=e.clientY;pressTimer=setTimeout(showMessageActions,650)});
   bubble.addEventListener('pointermove',e=>{const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>12||Math.abs(dy)>12){if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}});
@@ -2802,6 +2830,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   <section class="barchalor-delete-sheet">
     <h3 id="barchalorDeleteTitle">Options</h3>
     <p id="barchalorDeleteDescription"></p>
+    <div id="barchalorReactionPicker" class="barchalor-reaction-picker" hidden></div>
     <div id="barchalorDeleteActions" class="barchalor-delete-actions"></div>
     <button type="button" class="barchalor-delete-cancel" onclick="closeBarchalorDeleteMenu()">Cancel</button>
   </section>
