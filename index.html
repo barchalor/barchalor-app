@@ -1489,7 +1489,7 @@ function formatCompactQCoinBalance(value){
 }
 function setQCoinBalance(balance){const value=Number(balance||0);$('qcoinHeaderBalance').textContent=formatCompactQCoinBalance(value);$('qcoinHeaderBalance').title=value.toLocaleString()+' Q';$('qcoinSidebarBalance').textContent=value.toLocaleString()+' Q';$('qcoinModalBalance').textContent=value.toLocaleString()+' Q';$('qcoinModalNaira').textContent='Indicative gross cash value: ₦'+(value*10).toLocaleString();}
 async function loadQCoinWallet(){if(!currentUser)return;const status=$('qcoinWalletStatus');status.textContent='Loading wallet…';try{const {data:balance,error}=await db.rpc('get_q_coin_balance');if(error)throw error;setQCoinBalance(balance);const {data:rows,error:historyError}=await db.from('qcoin_ledger').select('id,amount,entry_type,description,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);if(historyError)throw historyError;const box=$('qcoinHistory');box.replaceChildren();if(!rows?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No Q Coin activity yet.';box.append(empty)}else for(const row of rows){const item=document.createElement('div');item.className='qcoin-history-row';const meta=document.createElement('div');const title=document.createElement('strong');title.textContent=row.description||row.entry_type.replaceAll('_',' ');const date=document.createElement('small');date.textContent=new Date(row.created_at).toLocaleString();meta.append(title,date);const amount=document.createElement('span');amount.className='qcoin-history-amount '+(row.amount>=0?'positive':'negative');amount.textContent=(row.amount>0?'+':'')+row.amount+' Q';item.append(meta,amount);box.append(item)}status.textContent='Wallet connected. Likes remain free; gifting is optional.';}catch(error){setQCoinBalance(0);$('qcoinHistory').innerHTML='<p class="muted">Wallet activity will appear after the Q Coin database setup is installed.</p>';status.textContent='Q Coin database setup is not installed yet: '+(error.message||'Unknown error');}}
-async function giftQCoinToPost(postId,button){if(!currentUser){alert('Please log in to gift Q Coins.');return}if(button.disabled)return;const confirmed=confirm('Gift 1 Q Coin to this post creator?');if(!confirmed)return;button.disabled=true;try{const {data,error}=await db.rpc('gift_q_coin_to_post',{target_post_id:postId,p_request_id:crypto.randomUUID()});if(error)throw error;if(data?.success===false)throw new Error(data.message||'Gift could not be sent.');await loadQCoinWallet();button.textContent='🎁 Gift sent';alert('You sent 1 Q Coin to the creator!');}catch(error){alert(error.message||'Could not send Q Coin. Make sure the Q Coin database setup is installed and you have at least 1 Q Coin.')}finally{button.disabled=false}}
+async function giftQCoinToPost(postId,button){if(!currentUser){alert('Please log in to gift Q Coins.');return}if(button.disabled)return;const confirmed=await confirmBarchalorDelete('Send a Q Coin gift?','Gift 1 Q Coin to this post creator?','Send Gift');if(!confirmed)return;button.disabled=true;try{const {data,error}=await db.rpc('gift_q_coin_to_post',{target_post_id:postId,p_request_id:crypto.randomUUID()});if(error)throw error;if(data?.success===false)throw new Error(data.message||'Gift could not be sent.');await loadQCoinWallet();button.textContent='🎁 Gift sent';alert('You sent 1 Q Coin to the creator!');}catch(error){alert(error.message||'Could not send Q Coin. Make sure the Q Coin database setup is installed and you have at least 1 Q Coin.')}finally{button.disabled=false}}
 
 function notificationMessage(item){
   const actor=item.actor||{};
@@ -1683,7 +1683,7 @@ window.addEventListener('scroll',()=>{if(feedRefreshTimer)clearTimeout(feedRefre
 
 function closeBarchalorShareSheet(){document.querySelector('.barchalor-share-backdrop')?.remove()}
 function makePostShareUrl(postId){const url=new URL(window.location.href);url.hash='post-'+encodeURIComponent(String(postId));return url.toString()}
-async function sharePostOutside(post){const url=makePostShareUrl(post.id);const text=[post.content||'A post shared on Barchalor',url].join('\n');if(navigator.share){try{await navigator.share({title:'Barchalor post',text,url});return}catch(error){if(error?.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);alert('Post link copied. You can paste it into WhatsApp or another app.')}catch(_){prompt('Copy this Barchalor post link:',text)}}
+async function sharePostOutside(post){const url=makePostShareUrl(post.id);const text=[post.content||'A post shared on Barchalor',url].join('\n');if(navigator.share){try{await navigator.share({title:'Barchalor post',text,url});return}catch(error){if(error?.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);alert('Post link copied. You can paste it into WhatsApp or another app.')}catch(_){await showBarchalorPrompt('Copy this Barchalor post link:',text)}}
 async function openPostShareSheet(post){
  if(!currentUser){alert('Please log in to share posts.');return}
  closeBarchalorShareSheet();const backdrop=document.createElement('div');backdrop.className='barchalor-share-backdrop';backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeBarchalorShareSheet()});
@@ -1691,7 +1691,7 @@ async function openPostShareSheet(post){
  const head=document.createElement('div');head.className='barchalor-share-head';const title=document.createElement('h3');title.textContent='Share post';const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Close';close.addEventListener('click',closeBarchalorShareSheet);head.append(title,close);
  const intro=document.createElement('p');intro.className='muted';intro.textContent='Send this post to your Barchalor friends, or share it outside the app.';
  const friendList=document.createElement('div');friendList.className='barchalor-share-friends';friendList.textContent='Loading your friends…';
- const actions=document.createElement('div');actions.className='barchalor-share-actions';const send=document.createElement('button');send.type='button';send.className='primary';send.textContent='Send to selected friends';send.disabled=true;const outside=document.createElement('button');outside.type='button';outside.className='secondary';outside.textContent='Share outside Barchalor';outside.addEventListener('click',()=>sharePostOutside(post));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Copy link';copy.addEventListener('click',async()=>{const url=makePostShareUrl(post.id);try{await navigator.clipboard.writeText(url);copy.textContent='Link copied!'}catch(_){prompt('Copy this post link:',url)}});actions.append(send,outside,copy);sheet.append(head,intro,friendList,actions);backdrop.append(sheet);document.body.append(backdrop);
+ const actions=document.createElement('div');actions.className='barchalor-share-actions';const send=document.createElement('button');send.type='button';send.className='primary';send.textContent='Send to selected friends';send.disabled=true;const outside=document.createElement('button');outside.type='button';outside.className='secondary';outside.textContent='Share outside Barchalor';outside.addEventListener('click',()=>sharePostOutside(post));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Copy link';copy.addEventListener('click',async()=>{const url=makePostShareUrl(post.id);try{await navigator.clipboard.writeText(url);copy.textContent='Link copied!'}catch(_){await showBarchalorPrompt('Copy this post link:',url)}});actions.append(send,outside,copy);sheet.append(head,intro,friendList,actions);backdrop.append(sheet);document.body.append(backdrop);
  try{
   const {data:reqs,error}=await db.from('barchalor_friend_requests').select('sender_id,receiver_id').eq('status','accepted').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);if(error)throw error;
   const ids=[...new Set((reqs||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id))];
@@ -1720,7 +1720,7 @@ function renderPost(post,profile,likeCount){
  const menuWrap=document.createElement('div');menuWrap.className='post-menu-wrap';const menuBtn=document.createElement('button');menuBtn.type='button';menuBtn.className='post-menu-button';menuBtn.textContent='⋮';menuBtn.setAttribute('aria-label','Post options');
  const menu=document.createElement('div');menu.className='post-menu-pop';menu.hidden=true;menuBtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden});menuWrap.append(menuBtn,menu);head.append(menuWrap);
  if(currentUser&&post.user_id===currentUser.id){
-  const edit=document.createElement('button');edit.type='button';edit.textContent='✏️ Edit post';edit.addEventListener('click',async()=>{menu.hidden=true;const updated=prompt('Edit your post text:',post.content||'');if(updated===null)return;const {error}=await db.from('posts').update({content:updated.trim()}).eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not edit post: '+error.message);return}post.content=updated.trim();content.textContent=post.content;content.style.display=post.content?'':'none';});
+  const edit=document.createElement('button');edit.type='button';edit.textContent='✏️ Edit post';edit.addEventListener('click',async()=>{menu.hidden=true;const updated=await showBarchalorPrompt('Edit your post text:',post.content||'');if(updated===null)return;const {error}=await db.from('posts').update({content:updated.trim()}).eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not edit post: '+error.message);return}post.content=updated.trim();content.textContent=post.content;content.style.display=post.content?'':'none';});
   const del=document.createElement('button');del.type='button';del.textContent='🗑️ Delete post';del.addEventListener('click',async()=>{menu.hidden=true;if(!await confirmBarchalorDelete('Delete this post?','This post will be permanently removed. This action cannot be undone.'))return;const {error}=await db.from('posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error){alert('Could not delete post: '+error.message);return}article.remove()});menu.append(edit,del);
  }else{
   const hide=document.createElement('button');hide.type='button';hide.textContent="I don't want to see this post again";hide.addEventListener('click',async()=>{menu.hidden=true;const {error}=await db.from('barchalor_hidden_posts').insert({post_id:post.id,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not hide post: '+error.message);return}article.remove()});const block=document.createElement('button');block.type='button';block.textContent=haveIBlockedMember(post.user_id)?'Unblock member':'🚫 Block member';block.addEventListener('click',async()=>{menu.hidden=true;const person=profile||{id:post.user_id,username:'member',display_name:'Barchalor member'};try{await showMemberBlockMenu(person)}catch(error){alert(error.message)}});menu.append(hide,block);
@@ -1985,69 +1985,85 @@ function confirmBarchalorDelete(title,description,confirmLabel='Delete'){
   });
 }
 
+let barchalorAlertResolve=null;
+function showBarchalorAlert(message,title='Barchalor'){
+  const modal=document.getElementById('barchalorAlertModal');
+  if(!modal){console.warn('Barchalor alert:',message);return}
+  document.getElementById('barchalorAlertTitle').textContent=title;
+  document.getElementById('barchalorAlertMessage').textContent=String(message??'');
+  modal.hidden=false;
+  return new Promise(resolve=>{barchalorAlertResolve=resolve;document.getElementById('barchalorAlertOkay').onclick=()=>{modal.hidden=true;const done=barchalorAlertResolve;barchalorAlertResolve=null;if(done)done()}});
+}
+window.alert=(message)=>{void showBarchalorAlert(message)};
+function showBarchalorPrompt(message,defaultValue=''){
+  const modal=document.getElementById('barchalorPromptModal');
+  const input=document.getElementById('barchalorPromptInput');
+  document.getElementById('barchalorPromptMessage').textContent=String(message??'');
+  input.value=String(defaultValue??'');modal.hidden=false;input.focus();
+  return new Promise(resolve=>{
+    const finish=value=>{modal.hidden=true;document.getElementById('barchalorPromptOkay').onclick=null;document.getElementById('barchalorPromptCancel').onclick=null;resolve(value)};
+    document.getElementById('barchalorPromptOkay').onclick=()=>finish(input.value);
+    document.getElementById('barchalorPromptCancel').onclick=()=>finish(null);
+  });
+}
+document.getElementById('barchalorAlertModal')?.addEventListener('click',event=>{if(event.target.id==='barchalorAlertModal')document.getElementById('barchalorAlertOkay').click()});
+
 async function hideConversationForMe(conversationId){const {error}=await db.from('barchalor_hidden_conversations').insert({conversation_id:conversationId,user_id:currentUser.id});if(error&&error.code!=='23505'){alert('Could not delete conversation: '+error.message);return}if(String(activeConversationId)===String(conversationId))returnToConversationList();await loadConversations()}
 async function openConversation(conversationId,person){await refreshBlockedMemberIds();const friendState=await getFriendState(person.id);if(friendState==='blocked'){stopMessageRealtime();activeConversationId=conversationId;activeOtherUser=person;document.body.classList.add('chat-conversation-open');$('backToFeedButton').textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const title=document.createElement('strong');title.textContent=person.display_name||person.username||'Barchalor member';const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='secondary';menuButton.textContent='⋮';menuButton.addEventListener('click',()=>showMemberBlockMenu(person));$('chatHeader').append(title,menuButton);$('chatForm').hidden=true;$('chatStatus').textContent='This member is blocked. Existing messages remain visible, but messaging is disabled.';await loadActiveMessages();return}if(friendState!=='friends'){await openFriendPreview(person);return} $('chatForm').hidden=false;try{if(window.history.state?.barchalorView!=='chat-conversation')window.history.pushState({barchalorView:'chat-conversation'},'',window.location.href)}catch(_){}activeConversationId=conversationId;activeOtherUser=person;stopMessageRealtime();document.body.classList.add('chat-conversation-open');const backButton=$('backToFeedButton');if(backButton)backButton.textContent='← Conversations';$('chatWindow').hidden=false;$('chatHeader').replaceChildren();const av=makeAvatar(person);av.dataset.userId=person.id;const meta=document.createElement('div');meta.className='member-meta';const name=document.createElement('strong');name.textContent=person.display_name||person.username||'Barchalor member';const username=document.createElement('span');username.textContent='@'+(person.username||'member');meta.append(name,username);const lastSeen=document.createElement('span');lastSeen.className='last-seen-label';lastSeen.textContent=person.show_last_seen===false?'':(onlineUserIds.has(person.id)?'● Online':(person.last_seen_at?'Last seen '+niceTime(person.last_seen_at):'Offline'));meta.append(lastSeen);const coinTransfer=document.createElement('div');coinTransfer.className='chat-qcoin-transfer';
 const coinAmount=document.createElement('input');coinAmount.type='number';coinAmount.min='1';coinAmount.step='1';coinAmount.inputMode='numeric';coinAmount.placeholder='Amount';coinAmount.setAttribute('aria-label','Q Coins to send');coinAmount.className='chat-qcoin-amount';
 const sendCoin=document.createElement('button');sendCoin.type='button';sendCoin.className='chat-qcoin-send';sendCoin.textContent='🪙 Send Q';sendCoin.addEventListener('click',()=>sendQCoinToChatMember(sendCoin,coinAmount));
-coinTransfer.append(coinAmount,sendCoin);const memberOptions=document.createElement('button');memberOptions.type='button';memberOptions.className='secondary';memberOptions.textContent='⋮';memberOptions.setAttribute('aria-label','Member options');memberOptions.addEventListener('click',()=>showMemberBlockMenu(person));$('chatHeader').append(av,meta,coinTransfer,memberOptions);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
+const coinFeedback=document.createElement('small');coinFeedback.className='chat-qcoin-feedback';coinFeedback.setAttribute('role','status');coinFeedback.setAttribute('aria-live','polite');coinTransfer.append(coinAmount,sendCoin,coinFeedback);const memberOptions=document.createElement('button');memberOptions.type='button';memberOptions.className='secondary';memberOptions.textContent='⋮';memberOptions.setAttribute('aria-label','Member options');memberOptions.addEventListener('click',()=>showMemberBlockMenu(person));$('chatHeader').append(av,meta,coinTransfer,memberOptions);$('typingIndicator').hidden=true;await loadActiveMessages();startMessageRealtime();startMessageAutoRefresh();await loadConversations();$('chatStatus').textContent='Private chat with '+(person.display_name||person.username||'member')+'.'}
 async function sendQCoinToChatMember(button,amountInput){
   if(!currentUser||!activeOtherUser||!activeConversationId)return;
   if(button.disabled)return;
+  const feedback=amountInput?.parentElement?.querySelector('.chat-qcoin-feedback');
+  const showCoinFeedback=(message,type='')=>{if(feedback){feedback.textContent=message;feedback.className='chat-qcoin-feedback'+(type?' '+type:'')}};
+  const shakeCoinAmount=()=>{amountInput?.classList.remove('coin-insufficient-shake');void amountInput?.offsetWidth;amountInput?.classList.add('coin-insufficient-shake');try{if(navigator.vibrate)navigator.vibrate([140,70,140])}catch(_){}};
   const amount=Number(amountInput?.value);
   if(!Number.isSafeInteger(amount)||amount<1){
-    alert('Enter a whole number of Q Coins greater than zero.');
-    amountInput?.focus();
-    return;
+    showCoinFeedback('Enter a whole number greater than zero.','error');
+    shakeCoinAmount();amountInput?.focus();return;
   }
   const recipient=activeOtherUser.display_name||activeOtherUser.username||'this member';
-
-  // Check the authoritative Supabase wallet balance before asking for confirmation.
-  $('chatStatus').textContent='Checking your Q Coin balance…';
+  showCoinFeedback('Checking balance…');
   let balance;
   try{
     const {data,error}=await db.rpc('get_q_coin_balance');
     if(error)throw error;
     balance=Number(data);
     if(!Number.isSafeInteger(balance)||balance<amount){
-      $('chatStatus').textContent='❌ Insufficient Q Coin balance. '+
-        (Number.isSafeInteger(balance)?'You have '+balance.toLocaleString()+' Q Coins':'Your balance could not be verified')+
-        ', but need '+amount.toLocaleString()+'.';
+      showCoinFeedback('Insufficient funds','error');
+      shakeCoinAmount();
+      $('chatStatus').textContent='';
       return;
     }
   }catch(error){
     console.error('Q Coin balance check failed:',error);
-    $('chatStatus').textContent='❌ Could not check your Q Coin balance: '+(error.message||'Unknown error')+'. No transfer was started.';
+    showCoinFeedback('Balance check failed. Try again.','error');
+    $('chatStatus').textContent='Could not check your Q Coin balance. No transfer was started.';
     return;
   }
-
+  showCoinFeedback('');
   if(!await confirmBarchalorDelete('Confirm Q Coin transfer','You are about to send '+amount.toLocaleString()+' Q Coins to '+recipient+'. This transfer cannot be reversed.','Confirm Transfer'))return;
-  button.disabled=true;
-  amountInput.disabled=true;
-  const originalText=button.textContent;
-  button.textContent='Sending…';
+  button.disabled=true;amountInput.disabled=true;
+  const originalText=button.textContent;button.textContent='Sending…';
   try{
     const requestId=crypto.randomUUID();
-    const {data,error}=await db.rpc('transfer_q_coins_to_member',{
-      p_recipient_id:activeOtherUser.id,
-      p_amount:amount,
-      p_request_id:requestId
-    });
+    const {data,error}=await db.rpc('transfer_q_coins_to_member',{p_recipient_id:activeOtherUser.id,p_amount:amount,p_request_id:requestId});
     if(error)throw error;
-    if(!data || data.success!==true || !data.transfer_id){
-      throw new Error(data?.message || 'Supabase did not confirm that the transfer was completed. No success was reported.');
-    }
+    if(!data||data.success!==true||!data.transfer_id)throw new Error(data?.message||'Supabase did not confirm that the transfer was completed.');
     if(Number.isFinite(Number(data.new_balance)))setQCoinBalance(Number(data.new_balance));
-    $('chatStatus').textContent='Transfer confirmed by Supabase: '+amount.toLocaleString()+' Q sent to '+recipient+'. Refreshing wallet…';
     await loadQCoinWallet();
-    $('chatStatus').textContent='✅ Supabase confirmed your '+amount.toLocaleString()+' Q Coin transfer. Your wallet has been refreshed.';
     amountInput.value='';
-  }
-  catch(error){
+    showCoinFeedback('Successful','success');
+    $('chatStatus').textContent='';
+  }catch(error){
     console.error('Q Coin chat transfer failed:',error);
-    $('chatStatus').textContent='❌ Q Coin transfer was not confirmed: '+(error.message||'Unknown error')+'. Check your wallet before trying again.';
-    try{await loadQCoinWallet();}catch(refreshError){console.error('Wallet refresh after failed transfer:',refreshError);}
-  }
-  finally{button.disabled=false;amountInput.disabled=false;button.textContent=originalText}
+    const msg=error.message||'Unknown error';
+    if(/insufficient|not enough|balance/i.test(msg)){showCoinFeedback('Insufficient funds','error');shakeCoinAmount()}
+    else showCoinFeedback('Transfer failed. Please try again.','error');
+    try{await loadQCoinWallet()}catch(refreshError){console.error('Wallet refresh after failed transfer:',refreshError)}
+  }finally{button.disabled=false;amountInput.disabled=false;button.textContent=originalText}
 }
 let messagePrivacySettings={read_receipts_enabled:true,no_reply_status_enabled:true};
 async function loadMessagePrivacySettings(){
@@ -2116,7 +2132,7 @@ function showChatReactionPicker(message){
  const picker=document.getElementById('barchalorReactionPicker');if(!picker)return;
  picker.replaceChildren();picker.hidden=false;
  BARCHALOR_QUICK_REACTIONS.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','React '+emoji);b.addEventListener('click',async()=>{closeBarchalorDeleteMenu();await setChatMessageReaction(message,emoji)});picker.append(b)});
- const more=document.createElement('button');more.type='button';more.className='barchalor-reaction-more';more.textContent='+';more.setAttribute('aria-label','More reactions');more.addEventListener('click',()=>{const choices=['🥰','🔥','👏','🙏','🎉','💯','😎','🤔','🙌','😔','😍','🤣'];const choice=prompt('Choose a reaction:\n'+choices.join(' '));if(choice&&[...choice].length<=4) {closeBarchalorDeleteMenu();setChatMessageReaction(message,choice)}});picker.append(more);
+ const more=document.createElement('button');more.type='button';more.className='barchalor-reaction-more';more.textContent='+';more.setAttribute('aria-label','More reactions');more.addEventListener('click',async()=>{const choices=['🥰','🔥','👏','🙏','🎉','💯','😎','🤔','🙌','😔','😍','🤣'];const choice=await showBarchalorPrompt('Choose a reaction: '+choices.join(' '));if(choice&&[...choice].length<=4){closeBarchalorDeleteMenu();setChatMessageReaction(message,choice)}});picker.append(more);
 }
 async function loadActiveMessages(){
  if(!activeConversationId||refreshingMessages)return;
@@ -2582,7 +2598,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
   if(!currentUser){alert('Please log in to send a Stage gift.');return}
   if(stageProdRole!=='viewer'||!stageProdSlotId){alert('Join a live performance before sending a gift.');return}
   if(button.disabled)return;
-  if(!confirm('Send 1 Q Coin to the artist performing live?'))return;
+  if(!await confirmBarchalorDelete('Send a Stage gift?','Send 1 Q Coin to the artist performing live?','Send Gift'))return;
   button.disabled=true;button.textContent='Sending…';
   try{
    const {data:session,error:sessionError}=await db.from('barchalor_stage_live_sessions').select('id').eq('slot_id',stageProdSlotId).eq('status','live').maybeSingle();
@@ -2768,7 +2784,7 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
  async function setArtistLiveAuthorisation(id,enabled){if(!stageIsAdmin)return;try{const patch=enabled?{live_authorized:true,live_authorized_by:currentUser.id,live_authorized_at:new Date().toISOString()}:{live_authorized:false,live_authorized_by:null,live_authorized_at:null};const {error}=await db.from('barchalor_stage_applications').update(patch).eq('id',id).eq('status','approved');if(error)throw error;say(enabled?'Artist authorised to go live.':'Artist live access revoked.');await loadAdminData()}catch(err){say('Could not change live authorisation: '+err.message)}}
  async function reviewApplication(id,status){try{const patch={status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()};if(status!=='approved'){patch.live_authorized=false;patch.live_authorized_by=null;patch.live_authorized_at=null}const {error}=await db.from('barchalor_stage_applications').update(patch).eq('id',id);if(error)throw error;say('Application '+status+'.');await loadAdminData()}catch(err){say('Could not update application: '+err.message)}}
  async function loadAdminSlots(){const eventId=el('stageAdminEvent').value;const box=el('stageAdminSlots');box.innerHTML='';if(!eventId){empty(box,'Create or select a show first.');return}try{const {data,error}=await db.from('barchalor_stage_slots').select('id,artist_id,starts_at,duration_minutes,status,profiles:artist_id(display_name,username)').eq('event_id',eventId).order('starts_at');if(error)throw error;(data||[]).forEach(slot=>{const row=document.createElement('div');row.className='stage-admin-row';const info=document.createElement('span');info.textContent=formatSlot(slot.starts_at)+' · '+(slot.profiles?.display_name||slot.profiles?.username||slot.artist_id)+' · '+slot.duration_minutes+' min · '+slot.status;const del=document.createElement('button');del.className='secondary stage-admin-danger';del.textContent='Remove';del.onclick=async()=>{const {error}=await db.from('barchalor_stage_slots').delete().eq('id',slot.id);if(error)say(error.message);else await loadAdminSlots()};row.append(info,del);box.append(row)});if(!data?.length)empty(box,'No artists scheduled for this show yet.')}catch(err){say('Could not load slots: '+err.message)}}
- async function loadStageAdmins(){const box=el('stageAdminList');box.innerHTML='';try{const {data,error}=await db.from('barchalor_stage_admins').select('user_id,created_at').order('created_at');if(error)throw error;(data||[]).forEach(a=>{const row=document.createElement('div');row.className='stage-admin-row';const id=document.createElement('code');id.textContent=a.user_id;const b=document.createElement('button');b.className='secondary stage-admin-danger';b.textContent='Remove admin';b.onclick=async()=>{if(a.user_id===currentUser.id){say('You cannot remove your own Stage Owner access here.');return}if(!confirm('Remove this Stage administrator?'))return;const {error}=await db.from('barchalor_stage_admins').delete().eq('user_id',a.user_id);if(error)say(error.message);else{say('Administrator removed.');loadStageAdmins()}};row.append(id,b);box.append(row)})}catch(err){say('Could not load administrators: '+err.message)}}
+ async function loadStageAdmins(){const box=el('stageAdminList');box.innerHTML='';try{const {data,error}=await db.from('barchalor_stage_admins').select('user_id,created_at').order('created_at');if(error)throw error;(data||[]).forEach(a=>{const row=document.createElement('div');row.className='stage-admin-row';const id=document.createElement('code');id.textContent=a.user_id;const b=document.createElement('button');b.className='secondary stage-admin-danger';b.textContent='Remove admin';b.onclick=async()=>{if(a.user_id===currentUser.id){say('You cannot remove your own Stage Owner access here.');return}if(!await confirmBarchalorDelete('Remove Stage administrator?','This member will lose Stage administrator access.','Remove admin'))return;const {error}=await db.from('barchalor_stage_admins').delete().eq('user_id',a.user_id);if(error)say(error.message);else{say('Administrator removed.');loadStageAdmins()}};row.append(id,b);box.append(row)})}catch(err){say('Could not load administrators: '+err.message)}}
  el('stageAdminAddForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!stageIsOwner)return;const uid=el('stageAdminUserId').value.trim();try{const {error}=await db.from('barchalor_stage_admins').insert({user_id:uid});if(error)throw error;el('stageAdminUserId').value='';say('Trusted administrator appointed.');await loadStageAdmins()}catch(err){say('Could not appoint administrator. Check the Auth User UUID: '+err.message)}});
  el('stageEventForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!stageIsAdmin)return;const date=el('stageEventDate').value;if(!date)return;const starts=new Date(date+'T19:00:00+01:00');try{const {data,error}=await db.from('barchalor_stage_events').insert({title:el('stageEventTitle').value.trim(),starts_at:starts.toISOString(),status:'draft',created_by:currentUser.id}).select().single();if(error)throw error;say('Stage event created. Add artists, then publish the lineup.');await loadAdminData();el('stageAdminEvent').value=data.id;await loadAdminSlots()}catch(err){say('Could not create show: '+err.message)}});
  el('stageAdminEvent')?.addEventListener('change',loadAdminSlots);
@@ -2863,8 +2879,34 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
     </div>
   </section>
 </div>
+<div id="barchalorAlertModal" class="barchalor-alert-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="barchalorAlertTitle" aria-describedby="barchalorAlertMessage" hidden>
+  <section class="barchalor-alert-card"><div class="barchalor-alert-mark">b</div><h3 id="barchalorAlertTitle">Barchalor</h3><p id="barchalorAlertMessage"></p><button id="barchalorAlertOkay" type="button">Okay</button></section>
+</div>
+<div id="barchalorPromptModal" class="barchalor-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="barchalorPromptTitle" hidden>
+  <section class="barchalor-alert-card"><div class="barchalor-alert-mark">b</div><h3 id="barchalorPromptTitle">Barchalor</h3><p id="barchalorPromptMessage"></p><textarea id="barchalorPromptInput" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #ead5da;border-radius:12px;padding:11px;color:#38232a;background:#fff;margin:0 0 15px"></textarea><div style="display:flex;gap:9px"><button id="barchalorPromptCancel" type="button" style="background:#fff0f3;color:#bd2541">Cancel</button><button id="barchalorPromptOkay" type="button">Okay</button></div></section>
+</div>
 
-
+<style id="barchalor-sweet-dialogs-and-qcoin-feedback">
+.barchalor-alert-backdrop{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(25,12,16,.58);backdrop-filter:blur(3px)}
+.barchalor-alert-backdrop[hidden]{display:none!important}
+.barchalor-alert-card{width:min(390px,100%);padding:25px 22px 20px;border:1px solid #f2d4da;border-radius:25px;background:#fff;color:#38232a;text-align:center;box-shadow:0 22px 70px rgba(70,10,25,.25);animation:barchalorSweetIn .2s ease-out}
+.barchalor-alert-mark{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:16px;background:#d92f4d;color:#fff;font-size:29px;font-weight:900}
+.barchalor-alert-card h3{margin:5px 0 8px;color:#bd2541;font-size:21px}
+.barchalor-alert-card p{margin:0 0 20px;color:#67545a;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.barchalor-alert-card button{width:100%;min-height:46px;border:0;border-radius:14px;background:#d92f4d;color:#fff;font-size:15px;font-weight:800}
+.barchalor-delete-confirm-card{border:1px solid #f2d4da!important;border-radius:24px!important;background:#fff!important;color:#38232a!important;box-shadow:0 22px 70px rgba(70,10,25,.25)!important}
+.barchalor-delete-confirm-card h3{color:#bd2541!important}
+.barchalor-delete-confirm-buttons button:last-child{background:#d92f4d!important;color:#fff!important}
+.chat-qcoin-transfer{position:relative;flex-wrap:wrap}
+.chat-qcoin-feedback{display:block;flex:0 0 100%;min-height:0;margin:0 0 -3px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:#827078}
+.chat-qcoin-feedback:empty{display:none}
+.chat-qcoin-feedback.error{color:#d32645}
+.chat-qcoin-feedback.success{color:#16803d}
+#chatHeader .chat-qcoin-amount.coin-insufficient-shake{border:2px solid #d32645!important;box-shadow:0 0 0 3px rgba(211,38,69,.13),0 0 15px rgba(211,38,69,.4)!important;animation:barchalorCoinShake .38s ease-in-out}
+@keyframes barchalorCoinShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes barchalorSweetIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.barchalor-alert-card{animation:none}#chatHeader .chat-qcoin-amount.coin-insufficient-shake{animation:none}}
+</style>
 <style id="barchalor-settings-theme-styles">
 .settings-row{background:var(--settings-row-bg,#fffafa)}
 #blockedMembersList .settings-row{margin:7px 0}
