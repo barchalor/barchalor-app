@@ -1489,7 +1489,7 @@ function formatCompactQCoinBalance(value){
 }
 function setQCoinBalance(balance){const value=Number(balance||0);$('qcoinHeaderBalance').textContent=formatCompactQCoinBalance(value);$('qcoinHeaderBalance').title=value.toLocaleString()+' Q';$('qcoinSidebarBalance').textContent=value.toLocaleString()+' Q';$('qcoinModalBalance').textContent=value.toLocaleString()+' Q';$('qcoinModalNaira').textContent='Indicative gross cash value: ₦'+(value*10).toLocaleString();}
 async function loadQCoinWallet(){if(!currentUser)return;const status=$('qcoinWalletStatus');status.textContent='Loading wallet…';try{const {data:balance,error}=await db.rpc('get_q_coin_balance');if(error)throw error;setQCoinBalance(balance);const {data:rows,error:historyError}=await db.from('qcoin_ledger').select('id,amount,entry_type,description,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);if(historyError)throw historyError;const box=$('qcoinHistory');box.replaceChildren();if(!rows?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No Q Coin activity yet.';box.append(empty)}else for(const row of rows){const item=document.createElement('div');item.className='qcoin-history-row';const meta=document.createElement('div');const title=document.createElement('strong');title.textContent=row.description||row.entry_type.replaceAll('_',' ');const date=document.createElement('small');date.textContent=new Date(row.created_at).toLocaleString();meta.append(title,date);const amount=document.createElement('span');amount.className='qcoin-history-amount '+(row.amount>=0?'positive':'negative');amount.textContent=(row.amount>0?'+':'')+row.amount+' Q';item.append(meta,amount);box.append(item)}status.textContent='Wallet connected. Likes remain free; gifting is optional.';}catch(error){setQCoinBalance(0);$('qcoinHistory').innerHTML='<p class="muted">Wallet activity will appear after the Q Coin database setup is installed.</p>';status.textContent='Q Coin database setup is not installed yet: '+(error.message||'Unknown error');}}
-async function giftQCoinToPost(postId,button){if(!currentUser){alert('Please log in to gift Q Coins.');return}if(button.disabled)return;const confirmed=await confirmBarchalorDelete('Send a Q Coin gift?','Gift 1 Q Coin to this post creator?','Send Gift');if(!confirmed)return;button.disabled=true;try{const {data,error}=await db.rpc('gift_q_coin_to_post',{target_post_id:postId,p_request_id:crypto.randomUUID()});if(error)throw error;if(data?.success===false)throw new Error(data.message||'Gift could not be sent.');await loadQCoinWallet();button.textContent='🎁 Gift sent';alert('You sent 1 Q Coin to the creator!');}catch(error){alert(error.message||'Could not send Q Coin. Make sure the Q Coin database setup is installed and you have at least 1 Q Coin.')}finally{button.disabled=false}}
+async function giftQCoinToPost(postId,button){if(!currentUser){showBarchalorAlert('Please log in to gift Q Coins.');return}if(button.disabled)return;const confirmed=await confirmBarchalorDelete('Send a Q Coin gift?','Gift 1 Q Coin to this post creator?','Send Gift');if(!confirmed)return;button.disabled=true;try{const {data,error}=await db.rpc('gift_q_coin_to_post',{target_post_id:postId,p_request_id:crypto.randomUUID()});if(error)throw error;if(data?.success===false)throw new Error(data.message||'Gift could not be sent.');await loadQCoinWallet();button.textContent='🎁 Gift sent';if(button._giftResetTimer)clearTimeout(button._giftResetTimer);button._giftResetTimer=setTimeout(()=>{if(button.isConnected){button.textContent='🎁 Gift 1 Q';button.disabled=false}button._giftResetTimer=null},3000);}catch(error){showBarchalorAlert(error.message||'Could not send Q Coin. Make sure the Q Coin database setup is installed and you have at least 1 Q Coin.');button.disabled=false} }
 
 function notificationMessage(item){
   const actor=item.actor||{};
@@ -2017,8 +2017,8 @@ async function sendQCoinToChatMember(button,amountInput){
   if(!currentUser||!activeOtherUser||!activeConversationId)return;
   if(button.disabled)return;
   const feedback=amountInput?.parentElement?.querySelector('.chat-qcoin-feedback');
-  const showCoinFeedback=(message,type='')=>{if(feedback){feedback.textContent=message;feedback.className='chat-qcoin-feedback'+(type?' '+type:'')}};
-  const shakeCoinAmount=()=>{amountInput?.classList.remove('coin-insufficient-shake');void amountInput?.offsetWidth;amountInput?.classList.add('coin-insufficient-shake');try{if(navigator.vibrate)navigator.vibrate([140,70,140])}catch(_){}};
+  const showCoinFeedback=(message,type='')=>{if(!feedback)return;if(feedback._hideTimer)clearTimeout(feedback._hideTimer);feedback.textContent=message;feedback.className='chat-qcoin-feedback'+(type?' '+type:'');if(message&&message!=='Checking balance…'){feedback._hideTimer=setTimeout(()=>{feedback.textContent='';feedback.className='chat-qcoin-feedback';feedback._hideTimer=null},3000)}};
+  const shakeCoinAmount=()=>{amountInput?.classList.remove('coin-insufficient-shake');void amountInput?.offsetWidth;amountInput?.classList.add('coin-insufficient-shake');setTimeout(()=>amountInput?.classList.remove('coin-insufficient-shake'),500);try{if(navigator.vibrate)navigator.vibrate([140,70,140])}catch(_){}};
   const amount=Number(amountInput?.value);
   if(!Number.isSafeInteger(amount)||amount<1){
     showCoinFeedback('Enter a whole number greater than zero.','error');
@@ -2905,6 +2905,18 @@ button,input,textarea{touch-action:manipulation}button{transition:background .15
 #chatHeader .chat-qcoin-amount.coin-insufficient-shake{border:2px solid #d32645!important;box-shadow:0 0 0 3px rgba(211,38,69,.13),0 0 15px rgba(211,38,69,.4)!important;animation:barchalorCoinShake .38s ease-in-out}
 @keyframes barchalorCoinShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @keyframes barchalorSweetIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+ body.chat-page-open #chatHeader{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}
+ body.chat-page-open #chatHeader>.avatar{order:1;flex:0 0 48px;width:48px;height:48px}
+ body.chat-page-open #chatHeader>.member-meta{order:2;flex:1 1 calc(100% - 112px);width:auto;min-width:0;max-width:none}
+ body.chat-page-open #chatHeader>.member-meta strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.chat-page-open #chatHeader>.member-meta span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+ body.chat-page-open #chatHeader>button[aria-label="Member options"]{order:3;flex:0 0 38px;margin-left:auto}
+ body.chat-page-open #chatHeader .chat-qcoin-transfer{order:4;flex:1 1 calc(100% - 56px);width:calc(100% - 56px);margin:2px 0 0 56px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+ body.chat-page-open #chatHeader .chat-qcoin-amount{flex:0 1 88px;width:88px;min-width:72px;height:40px;font-size:14px}
+ body.chat-page-open #chatHeader .chat-qcoin-send{flex:0 0 auto;padding:9px 13px;font-size:13px}
+ body.chat-page-open #chatHeader .chat-qcoin-feedback{flex:1 0 100%;text-align:left;margin:0}
+}
 @media(prefers-reduced-motion:reduce){.barchalor-alert-card{animation:none}#chatHeader .chat-qcoin-amount.coin-insufficient-shake{animation:none}}
 </style>
 <style id="barchalor-settings-theme-styles">
